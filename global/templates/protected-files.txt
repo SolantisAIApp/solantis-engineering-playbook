@@ -1,0 +1,4 @@
+# Files Claude may only change with the owner's yes. One glob per line, relative to the repo
+# root. The protect-files hook asks before any Edit or Write to an existing matching file.
+# New files are always allowed, so new prompt versions and new tests can be added.
+# Approved test files from each spec are added here when the spec is approved.

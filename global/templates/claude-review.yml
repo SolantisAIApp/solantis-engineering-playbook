@@ -1,0 +1,62 @@
+# Independent Claude review on every ready PR from a branch of this repo.
+# Uses the owner's Claude Max login token, stored as the repo secret CLAUDE_CODE_OAUTH_TOKEN
+# (created by the owner with `claude setup-token`), and the Claude GitHub App installed on the
+# repo (it posts the comments). PRs from forks never run it.
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+  id-token: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Review PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Follow .claude/agents/reviewer.md exactly. Read the spec linked in the PR
+            description, CLAUDE.md and the matching files in .claude/rules/.
+            Post each finding as an inline comment on the line it concerns, then one summary
+            comment. The summary comment's last line is exactly "VERDICT: PASS" or
+            "VERDICT: BLOCK". End your final reply with that same line.
+          claude_args: >-
+            --model opus
+            --max-turns 20
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),mcp__github_inline_comment__create_inline_comment"
+
+      # Passes only when the last line of the reviewer's final reply is a pass. The rest of the
+      # file holds everything the reviewer read, which can contain either verdict.
+      - name: Fail unless the reviewer passed this PR
+        if: always() && steps.review.outputs.execution_file != ''
+        env:
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+        run: |
+          verdict=$(jq -r '[.[] | select(.type == "result")] | last | .result // ""' \
+            "$EXECUTION_FILE" | grep 'VERDICT: ' | tail -n 1 || true)
+          echo "Reviewer's verdict: ${verdict:-none}"
+          case "$verdict" in
+            *"VERDICT: PASS"*) ;;
+            *) echo "The reviewer didn't pass this PR. See its comments."; exit 1 ;;
+          esac
