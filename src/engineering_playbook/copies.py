@@ -2,12 +2,27 @@
 
 import argparse
 import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
 REPO_NAME = 'solantis-engineering-playbook'
 GLOBAL_FOLDER = Path(__file__).parents[2] / 'global'
 HOME_FOLDER = Path.home() / '.claude'
+
+
+def has_same_mode(copy: Path, original: Path) -> bool:
+    """Check that a copy can be read, written and run like its original.
+
+    Args:
+        copy: The copied file.
+        original: The global file it was copied from.
+
+    Returns:
+        Whether both files have the same permissions.
+    """
+    same_mode = copy.stat().st_mode == original.stat().st_mode
+    return same_mode
 
 
 def install_global(home_folder: Path, backup_folder: Path) -> list[Path]:
@@ -24,12 +39,13 @@ def install_global(home_folder: Path, backup_folder: Path) -> list[Path]:
     """
     changed_files: list[Path] = []
     for original in sorted(GLOBAL_FOLDER.rglob('*')):
-        if not original.is_file():
+        if not original.is_file() or original.name == '.DS_Store':
             continue
         file_path = original.relative_to(GLOBAL_FOLDER)
         installed = home_folder / file_path
         if installed.exists():
-            if installed.read_bytes() == original.read_bytes():
+            same_content = installed.read_bytes() == original.read_bytes()
+            if same_content and has_same_mode(installed, original):
                 continue
             backup = backup_folder / file_path
             backup.parent.mkdir(parents=True, exist_ok=True)
@@ -57,9 +73,9 @@ def select_project_files(claude_folder: Path) -> dict[Path, Path]:
         copies[Path('rules/global') / original.name] = original
     for original in sorted(GLOBAL_FOLDER.glob('agents/*.md')):
         copies[Path('agents') / original.name] = original
-    for folder_name in ('hooks', 'shared'):
-        for original in sorted((GLOBAL_FOLDER / folder_name).iterdir()):
-            file_path = Path(folder_name) / original.name
+    for pattern in ('hooks/*.sh', 'shared/*.md'):
+        for original in sorted(GLOBAL_FOLDER.glob(pattern)):
+            file_path = original.relative_to(GLOBAL_FOLDER)
             if (claude_folder / file_path).exists():
                 copies[file_path] = original
     return copies
@@ -104,8 +120,10 @@ def update_project(project_folder: Path) -> list[Path]:
     for file_path, original in copies.items():
         target = claude_folder / file_path
         text = add_origin_note(original)
-        if target.exists() and target.read_text(encoding='utf-8') == text:
-            continue
+        if target.exists():
+            same_content = target.read_text(encoding='utf-8') == text
+            if same_content and has_same_mode(target, original):
+                continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding='utf-8')
         shutil.copymode(original, target)
@@ -149,5 +167,14 @@ def run_update_project() -> None:
     project_folder: Path = parser.parse_args().project_folder.resolve()
     if not (project_folder / '.git').exists():
         parser.error(f'{project_folder} is not the root of a git repo')
+    git_status = subprocess.run(
+        ['git', 'status', '--porcelain', '--', '.claude'],
+        cwd=project_folder,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    if git_status.stdout:
+        parser.error(f'commit these changes first:\n{git_status.stdout}')
     changed_files = update_project(project_folder)
     print_changes(project_folder / '.claude', changed_files)

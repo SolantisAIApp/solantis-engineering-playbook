@@ -30,6 +30,9 @@ You need Python 3.13 and [Poetry](https://python-poetry.org/docs/) 2.
 poetry install --with dev
 ```
 
+The Claude review on GitHub also needs the Claude GitHub App on this repo and the
+`CLAUDE_CODE_OAUTH_TOKEN` secret.
+
 ## Change a rule
 
 1. Change the file in `global/` and open a PR.
@@ -46,7 +49,12 @@ poetry install --with dev
    poetry run update-project ../solantis-sales-pipeline
    ```
 
+`update-project` stops if the project has uncommitted changes in `.claude/`, so nothing gets lost.
+
 Never edit a copy in a project. Each copy says at the top where its original is.
+
+When you delete or rename a file in `global/`, delete the old one from `~/.claude` yourself.
+`install-global` never deletes anything there.
 
 ## What a project gets
 
@@ -57,6 +65,9 @@ Never edit a copy in a project. Each copy says at the top where its original is.
 
 `update-project` removes a file from `.claude/rules/global/` when it has no original here. It
 leaves the project's own rules alone.
+
+Files made from `global/templates/`, such as the CI workflows, are copied once when a project is
+set up. After that they belong to the project, and `update-project` doesn't change them.
 
 ## Check the code
 

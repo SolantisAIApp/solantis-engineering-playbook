@@ -1,5 +1,6 @@
 """Acceptance tests of the commands that copy the global files."""
 
+import os
 from pathlib import Path
 
 from engineering_playbook.copies import (
@@ -44,6 +45,8 @@ def test_update_project_copies_the_rules_with_a_note_and_keeps_its_own_files(
     (claude_folder / 'rules/workflows.md').write_text('project rule\n')
     (claude_folder / 'shared').mkdir()
     (claude_folder / 'shared/llm-apps.md').write_text('old copy\n')
+    (claude_folder / 'hooks').mkdir()
+    (claude_folder / 'hooks/guard-bash.sh').write_text('old copy\n')
 
     update_project(tmp_path)
     files_changed_again = update_project(tmp_path)
@@ -53,10 +56,12 @@ def test_update_project_copies_the_rules_with_a_note_and_keeps_its_own_files(
         for path in claude_folder.rglob('*')
         if path.is_file()
     )
+    guard_hook = claude_folder / 'hooks/guard-bash.sh'
     python_rule = (claude_folder / 'rules/global/python.md').read_text()
     main_rules = (claude_folder / 'rules/global/how-we-work.md').read_text()
     assert copied_files == [
         'agents/reviewer.md',
+        'hooks/guard-bash.sh',
         'rules/global/code-style.md',
         'rules/global/frontend.md',
         'rules/global/how-we-work.md',
@@ -71,6 +76,11 @@ def test_update_project_copies_the_rules_with_a_note_and_keeps_its_own_files(
         '<!-- Copied from global/rules/python.md in '
         'solantis-engineering-playbook. Change it there, not here. -->\n'
     )
+    assert guard_hook.read_text().startswith(
+        '#!/bin/bash\n# Copied from global/hooks/guard-bash.sh in '
+        'solantis-engineering-playbook. Change it there, not here.\n'
+    )
+    assert os.access(guard_hook, os.X_OK)
     assert main_rules.startswith(
         '<!-- Copied from global/CLAUDE.md in '
         'solantis-engineering-playbook. Change it there, not here. -->\n'
