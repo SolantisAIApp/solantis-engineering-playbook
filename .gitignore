@@ -1,0 +1,21 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Private notes and Claude's scratch work
+notes/
+claude_scratchpad/
+
+# macOS
+.DS_Store

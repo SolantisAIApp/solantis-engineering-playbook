@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(poetry run pytest:*)",
+      "Bash(poetry run ruff:*)",
+      "Bash(poetry run mypy:*)"
+    ],
+    "ask": [
+      "Bash(poetry run install-global:*)",
+      "Bash(poetry run update-project:*)",
+      "Bash(poetry add:*)",
+      "Bash(poetry remove:*)",
+      "Bash(poetry update:*)"
+    ],
+    "deny": [
+      "Bash(uv:*)",
+      "Bash(uvx:*)",
+      "Bash(pip install:*)"
+    ]
+  }
+}
