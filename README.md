@@ -1,2 +1,65 @@
-# solantis-engineering-standard
-The rules, skills, hooks and templates every Solantis project follows
+# Solantis engineering playbook
+
+The one place for the rules, skills, agents, hooks and templates that every Solantis project
+follows.
+
+## Why
+
+Claude on your computer reads `~/.claude`. Claude in the cloud and in CI can't see that folder. It
+only sees the files in the project's own repo. So the originals live here, and two commands copy
+them to where Claude reads them.
+
+## What's inside
+
+- `global/CLAUDE.md`: how we work, for every project
+- `global/rules/`: rules per file type, such as Python or tests
+- `global/shared/`: rules for kinds of projects, such as LLM apps
+- `global/skills/`: the slash commands, such as `/start-story` and `/build`
+- `global/agents/`: the independent reviewer
+- `global/hooks/`: the scripts that guard commands, protected files and secrets
+- `global/templates/`: the starting files for specs, PRs, CI and new projects
+
+`~/.claude/settings.json` stays out, because it holds the settings of one computer. A new computer
+needs its own, including the entries that switch the hooks on.
+
+## Set up
+
+You need Python 3.13 and [Poetry](https://python-poetry.org/docs/) 2.
+
+```bash
+poetry install --with dev
+```
+
+## Change a rule
+
+1. Change the file in `global/` and open a PR.
+2. After the merge, copy it to your computer. Files that differ are backed up first, in
+   `~/.claude/backups/`.
+
+   ```bash
+   poetry run install-global
+   ```
+
+3. Update the copies in each project, and open a PR there.
+
+   ```bash
+   poetry run update-project ../solantis-sales-pipeline
+   ```
+
+Never edit a copy in a project. Each copy says at the top where its original is.
+
+## What a project gets
+
+- `global/CLAUDE.md`, as `.claude/rules/global/how-we-work.md`
+- every file in `global/rules/`, in `.claude/rules/global/`
+- the reviewer, in `.claude/agents/`
+- the hooks and shared files it already has a copy of
+
+`update-project` removes a file from `.claude/rules/global/` when it has no original here. It
+leaves the project's own rules alone.
+
+## Check the code
+
+- Test: `poetry run pytest`
+- Lint: `poetry run ruff check .`
+- Type check: `poetry run mypy src tests`
