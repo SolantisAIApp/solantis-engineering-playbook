@@ -49,7 +49,8 @@ The Claude review on GitHub also needs the Claude GitHub App on this repo and th
    poetry run update-project ../solantis-sales-pipeline
    ```
 
-`update-project` stops if the project has uncommitted changes in `.claude/`, so nothing gets lost.
+`update-project` stops if the project has uncommitted changes in `.claude/`. It can't see changes in
+files that git ignores.
 
 Never edit a copy in a project. Each copy says at the top where its original is.
 
