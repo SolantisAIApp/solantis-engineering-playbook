@@ -27,7 +27,8 @@ command if the caller asks for it.
 Blocking findings:
 - The PR builds a step of a work item, but its plan or its spec is missing or isn't marked as
   approved, and the PR doesn't say that the owner skipped it.
-- An acceptance criterion in the spec isn't met, or a spec test case has no test.
+- An acceptance criterion in the spec isn't met, or a spec test case has no test. Scratch tests
+  aren't in the repo, so a test case also counts when the PR shows its raw output.
 - Tests fail, are missing for changed behavior, or were weakened or changed without the change
   being explained in the PR.
 - App code was changed only to make an old test pass.

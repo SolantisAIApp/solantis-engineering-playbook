@@ -7,7 +7,8 @@ argument-hint: "<plan path>"
 Check the build against this plan: $ARGUMENTS
 
 If no path is given, use the plan in `docs/plans/` whose steps are merged and whose status isn't
-done. This skill changes nothing except the plan's status, at the end.
+done. This skill changes no code. It expects that `/plan-work` has cleaned up after the last step and
+set its status to merged. If not, do that first, as `/plan-work` describes.
 
 1. **Update `main`** and read the plan, the spec of each step, and the merged PRs.
 2. **Run the tests for the whole work item** that the plan lists. Ask first if a run costs money.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # PreToolUse and PostToolUse hook. Records each plan and spec the owner approves in plan mode,
-# and asks before the first file change or commit on a branch that has no approved plan and spec.
+# and asks before the first file edit on a branch that has no approved plan and spec.
 # Only covers repos with a docs/plans or docs/specs folder. Allows everything it can't parse.
 
 input=$(cat)
@@ -12,18 +12,14 @@ field() {
 
 event=$(field '.hook_event_name')
 tool=$(field '.tool_name')
-folder=$(field '.cwd')
 file_path=$(field '.tool_input.file_path // .tool_input.notebook_path')
 
-if [ "$tool" = "Bash" ]; then
-  # git commit as its own command, also with options in between, as in git -c user.name=x commit
-  field '.tool_input.command' |
-    grep -Eq '(^|[;&|(])[[:space:]]*git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit([[:space:]]|$)' ||
-    exit 0
+if [ "$tool" = "ExitPlanMode" ]; then
+  folder=$(field '.cwd')
 elif [ -n "$file_path" ]; then
   folder=$(dirname "$file_path")
   while [ ! -d "$folder" ]; do folder=$(dirname "$folder"); done
-elif [ "$tool" != "ExitPlanMode" ]; then
+else
   exit 0
 fi
 
@@ -40,8 +36,8 @@ if [ "$tool" = "ExitPlanMode" ]; then
   # a spec names its branch, a plan names its own file
   branch=$(printf '%s' "$approved" | sed -n 's/^- Branch: `\([^`]*\)`.*/\1/p' | head -1)
   plan=$(printf '%s' "$approved" | sed -n 's/^- File: `\(docs\/plans\/[^`]*\)`.*/\1/p' | head -1)
-  record="${branch:+specs/$branch}"
-  record="${record:-$plan}"
+  record="$plan"
+  [ -n "$branch" ] && record="specs/${branch//\//%}"
   case "$record" in ''|*..*) exit 0 ;; esac
   mkdir -p "$(dirname "$approvals/$record")"
   printf '%s\n' "$approved" > "$approvals/$record"
@@ -49,30 +45,28 @@ if [ "$tool" = "ExitPlanMode" ]; then
 fi
 
 [ -d "$root/docs/plans" ] || [ -d "$root/docs/specs" ] || exit 0
-if [ -n "$file_path" ]; then
-  # git resolves links in the root, so the folder is resolved the same way
-  resolved="$(cd "$folder" && pwd -P)/"
-  rest="${file_path#"$folder"/}"
-  case "${resolved#"$root"/}$rest" in
-    docs/plans/*|docs/specs/*|claude_scratchpad/*) exit 0 ;;
-  esac
-fi
+# git resolves links in the root, so the folder is resolved the same way
+resolved="$(cd "$folder" && pwd -P)/"
+case "${resolved#"$root"/}${file_path#"$folder"/}" in
+  docs/plans/*|docs/specs/*|claude_scratchpad/*|.claude/protected-files.txt) exit 0 ;;
+esac
 
 branch=$(git -C "$root" branch --show-current)
 [ -z "$branch" ] && exit 0
-[ -f "$approvals/skipped/$branch" ] && exit 0
-spec="$approvals/specs/$branch"
+record="${branch//\//%}"
+[ -f "$approvals/skipped/$record" ] && exit 0
 missing="spec"
-if [ -f "$spec" ]; then
-  plan=$(sed -n 's/^- Plan: `\(docs\/plans\/[^`]*\)`.*/\1/p' "$spec" | head -1)
+if [ -f "$approvals/specs/$record" ]; then
+  plan=$(sed -n 's/^- Plan: `\(docs\/plans\/[^`]*\)`.*/\1/p' "$approvals/specs/$record" | head -1)
   [ -n "$plan" ] && [ -f "$approvals/$plan" ] && exit 0
   missing="plan"
 fi
 
 if [ "$event" = "PostToolUse" ]; then
-  # the change went through, so the owner said yes to the question below
-  mkdir -p "$(dirname "$approvals/skipped/$branch")"
-  touch "$approvals/skipped/$branch"
+  # the edit went through, so the owner said yes to the question below; main is never skipped
+  case "$branch" in main|master) exit 0 ;; esac
+  mkdir -p "$approvals/skipped"
+  touch "$approvals/skipped/$record"
   exit 0
 fi
 

@@ -15,7 +15,7 @@ file in plan mode.
 - For a new work item, or a change to the order or scope, start with "Understand the work".
 - When the plan in `docs/plans/` is approved and a step isn't built yet, start with "Clean up after
   merged steps", then go to "Write the spec of the next step".
-- When every step is merged, run `/check-plan` instead.
+- When every step is merged, do "Clean up after merged steps", then run `/check-plan`.
 
 ## Clean up after merged steps
 
@@ -39,8 +39,9 @@ file in plan mode.
 
 ## Write the plan
 
-5. **Enter plan mode and write the plan** from `~/.claude/templates/plan.md`. Keep its `- File:`
-   line exactly in that form, because the `check-approval.sh` hook reads it.
+5. **Enter plan mode and write the plan** from `~/.claude/templates/plan.md`. The session must be in
+   the repo that the plan is for, because the approval is recorded there. Keep the `- File:` line
+   exactly in that form, because the `check-approval.sh` hook reads it.
    - Break the work into steps as "How big a step is" in `~/.claude/CLAUDE.md` describes.
    - Keep it to the big picture: how the parts fit together, the order and why. Details go into
      the specs.

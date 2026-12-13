@@ -22,19 +22,19 @@ them to where Claude reads them.
 `~/.claude/settings.json` stays out, because it holds the settings of one computer. A new computer
 needs its own, including the entries that switch the hooks on.
 
-`check-approval.sh` needs two entries under `hooks`. The first asks before work without an approved
-plan and spec. The second records what the owner approves in plan mode.
+`check-approval.sh` needs two entries under `hooks`. The first asks before file edits without an
+approved plan and spec. The second records what the owner approves in plan mode.
 
 ```json
 "PreToolUse": [
   {
-    "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+    "matcher": "Edit|Write|MultiEdit|NotebookEdit",
     "hooks": [{ "type": "command", "command": "~/.claude/hooks/check-approval.sh" }]
   }
 ],
 "PostToolUse": [
   {
-    "matcher": "ExitPlanMode|Bash|Edit|Write|MultiEdit|NotebookEdit",
+    "matcher": "ExitPlanMode|Edit|Write|MultiEdit|NotebookEdit",
     "hooks": [{ "type": "command", "command": "~/.claude/hooks/check-approval.sh" }]
   }
 ]

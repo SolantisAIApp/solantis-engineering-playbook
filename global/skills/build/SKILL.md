@@ -11,8 +11,9 @@ writing any code, tests or workflows.
 - The plan that the spec names says approved, and this is the next step in it.
 - The spec says approved.
 - The owner approved both in plan mode. The hook keeps a copy of each approved file in
-  `.git/claude-approvals/`, under `docs/plans/` and `specs/<branch>`. Apart from the status lines
-  and links, it's the same text as the file in the repo.
+  `.git/claude-approvals/`, under `docs/plans/` and `specs/`, with `%` for each `/` in the branch
+  name. The files in the repo differ from it only in status lines, links and added decisions. A
+  changed order or scope needs a new approval.
 - No other Claude session is working in this repo, and you can explain every uncommitted change.
 - The project CLAUDE.md says `Git mode: PR workflow`. If it says read-only, do every step
   except the git ones, and give the owner the branch name, commit grouping and PR text instead.
@@ -50,8 +51,8 @@ Then:
     owner by its own settings: the bell on github.com, email, the GitHub mobile app. Post the
     link in chat, and send a push notification (below).
 
-Then stop. After the merge, `/plan-work` cleans up this step and writes the spec of the next one. If
-this was the last step, `/check-plan` runs instead.
+Then stop. After the merge, `/plan-work` cleans up this step and writes the spec of the next one, or
+runs `/check-plan` if this was the last step.
 
 ## Reaching the owner
 

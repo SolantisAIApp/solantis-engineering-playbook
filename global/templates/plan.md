@@ -34,7 +34,11 @@ parts together. `/check-plan` runs all of them at the end.
 
 ## What the owner provides
 
-- {Account, key, content or decision}: {what it's for, and before which step it's needed}
+Everything the owner prepares, in the order it's needed, so they can work on it while Claude builds.
+
+- [ ] **{Content, decision, account or key}**, needed before the step "{step name}": {what it's for,
+  what it must contain or which questions it answers, how long it should be, and where to put it.
+  Say what exists already}
 
 ## Costs
 

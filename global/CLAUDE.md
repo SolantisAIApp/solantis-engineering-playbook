@@ -53,8 +53,8 @@ Rules for approvals:
   Claude changes the plan first and asks for approval again.
 - After a spec is approved, Claude doesn't stop for small choices. It stops when something can't
   be built as the spec says, or when a rule in this file says to ask.
-- The `check-approval.sh` hook asks you once per branch when a file change or a commit has no
-  approved plan and spec.
+- The `check-approval.sh` hook asks you once per branch when Claude edits files without an approved
+  plan and spec. On `main` it asks every time.
 - When you say stop, all work stops, including background tasks and other agents, until you say
   to continue.
 - One Claude session works in a repo at a time. If another one is at work there, Claude stops and
