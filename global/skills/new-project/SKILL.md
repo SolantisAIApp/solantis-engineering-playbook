@@ -12,7 +12,7 @@ If Fable isn't available, continue on Opus.
 
 Work through this checklist with the owner, in order. Ask the questions of each item before
 writing its files. Show each file set before creating it. The setup is done only when every
-item is checked. Then the first story starts with `/start-story`.
+item is checked. Then the first work item starts with `/plan-work`.
 
 1. **Objective and users.** What it does, for whom, and what done looks like for the first
    release. Which data it handles. Whether the repo will be public.
@@ -57,8 +57,9 @@ item is checked. Then the first story starts with `/start-story`.
 10. **Deploys:** environments, who deploys what, and a manual production gate (a GitHub
     environment with the owner as required reviewer where the plan allows). Claude never
     deploys to production.
-11. **Specs:** `docs/specs/` with the template, and the PR template at
-    `.github/pull_request_template.md`.
+11. **Plans and specs:** the folders `docs/plans/` and `docs/specs/`, and the PR template at
+    `.github/pull_request_template.md`. The build order goes only into the plan, which
+    `/plan-work` writes with the owner.
 12. **README** (what, why, how to run, how to test), plus a LICENSE if the repo is public.
 13. **Budgets:** the monthly cloud and LLM spend caps and alarms, and a per-run cost cap for LLM
     apps. The owner sets them in the provider consoles.

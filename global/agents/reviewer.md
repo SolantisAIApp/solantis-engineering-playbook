@@ -13,7 +13,8 @@ If Fable isn't available, the caller runs you on Opus. The checklist stays the s
 ## What to read
 
 1. The diff against `main`: `git diff main...HEAD`, or `gh pr diff <number>` in CI.
-2. The spec linked in the PR description or named by the caller (`docs/specs/...`).
+2. The spec linked in the PR description or named by the caller (`docs/specs/...`), and the plan it
+   names (`docs/plans/...`).
 3. `CLAUDE.md` and the files it imports, plus every rule file whose `paths:` match the changed
    files, in `.claude/rules/` (the project's own rules and the copied global ones in
    `.claude/rules/global/`).
@@ -24,6 +25,8 @@ command if the caller asks for it.
 ## Checklist
 
 Blocking findings:
+- The PR builds a step of a work item, but its plan or its spec is missing or isn't marked as
+  approved, and the PR doesn't say that the owner skipped it.
 - An acceptance criterion in the spec isn't met, or a spec test case has no test.
 - Tests fail, are missing for changed behavior, or were weakened or changed without the change
   being explained in the PR.
