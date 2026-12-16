@@ -184,7 +184,7 @@ want and Claude runs the right one. Some only start when you type them.
   tested, the raw test results, and what happens after the merge. Write it so the owner can decide
   without opening every file.
   - Keep the changes high level and grouped by outcome, under a heading for the backend, the
-    frontend or both, with the version. Each heading has at most about 6 bullets.
+    frontend or both, with the version. Each heading has at most 6 bullets.
   - Say in plain words what the relevant tests check, and link the CI run. A command such as
     `poetry run pytest` alone doesn't tell a reader what was tested.
   - "After the merge" answers two separate questions: what users will notice, and what developers

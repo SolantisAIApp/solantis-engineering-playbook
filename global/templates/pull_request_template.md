@@ -10,7 +10,7 @@ Spec: docs/specs/
 
 <!-- What was built. Plain past-tense bullets starting lowercase, names in backticks. If the app has
 a version, put the bullets under "#### Backend {version}", "#### Frontend {version}" or both. At
-most about 6 bullets under each heading. -->
+most 6 bullets under each heading. -->
 
 -
 
