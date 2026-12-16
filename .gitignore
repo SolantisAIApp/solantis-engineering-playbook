@@ -13,8 +13,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Private notes and Claude's scratch work
+# Private notes, plans, specs and Claude's scratch work
 notes/
+docs/plans/
+docs/specs/
 claude_scratchpad/
 
 # macOS

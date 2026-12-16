@@ -26,4 +26,4 @@ set its status to merged. If not, do that first, as `/plan-work` describes.
    whether you'd keep it or change it. Show the raw test output.
 6. **Stop and let the owner decide** on each difference. Work that's still needed goes through
    `/plan-work` as a new step in the same plan.
-7. **Once the owner is happy,** set the plan's status to `done on <date>`, through a PR.
+7. **Once the owner is happy,** set the plan's status to `done on <date>`.

@@ -10,7 +10,7 @@ Plan this work: $ARGUMENTS
 If Fable isn't available, continue on Opus.
 
 This skill writes only plans and specs, never code, tests or workflows. The owner approves each
-file in plan mode.
+file in plan mode. Both stay on the owner's computer and are never committed.
 
 - For a new work item, or a change to the order or scope, start with "Understand the work".
 - When the plan in `docs/plans/` is approved and a step isn't built yet, start with "Clean up after
