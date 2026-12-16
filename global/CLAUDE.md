@@ -101,6 +101,7 @@ want and Claude runs the right one. Some only start when you type them.
   Claude runs commands itself (see "Shell commands"). When the owner wants to run one, give it
   on one line.
 - No time estimates. Time and budgets belong to the owner.
+- Write times of day in the 12-hour form everywhere, such as 2 pm or 8:30 am, never 14:00.
 - Use colons with judgment, since a plain sentence usually reads better. Use American spelling.
 
 ## Scope and planning
@@ -180,7 +181,13 @@ want and Claude runs the right one. Some only start when you type them.
 - Claude never merges, never pushes to `main`, never force-pushes and never rewrites published
   history.
 - The PR description follows the repo's PR template: the problem, what was built, how it was
-  tested, and the raw test results. Write it so the owner can decide without opening every file.
+  tested, the raw test results, and what happens after the merge. Write it so the owner can decide
+  without opening every file.
+  - Keep it high level, with at most about 6 bullets per part, grouped by outcome.
+  - When a PR changes both the backend and the frontend, each gets its own heading with its
+    version.
+  - "After the merge" says what gets deployed and where, what users will notice, and what the
+    owner still has to do.
 - Answer every review comment before starting new work.
 
 ## Shell commands

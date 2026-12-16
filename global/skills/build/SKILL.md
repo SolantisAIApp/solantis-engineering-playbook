@@ -45,8 +45,8 @@ Then:
 9. **Write the test report** in the project's format (`~/.claude/templates/test-report.md` plus
    the project additions).
 10. **Open a draft PR** from `.github/pull_request_template.md`: the problem, what was built,
-    related changes, how it was tested and the raw results. Link the plan and the spec, and set
-    the step's status in the plan to `in review in PR #<number>`.
+    related changes, how it was tested, the raw results and what happens after the merge. Link the
+    plan and the spec, and set the step's status in the plan to `in review in PR #<number>`.
 11. **Mark the PR ready** once CI is green, and request the owner's review. GitHub notifies the
     owner by its own settings: the bell on github.com, email, the GitHub mobile app. Post the
     link in chat, and send a push notification (below).

@@ -8,7 +8,9 @@ Spec: docs/specs/
 
 ### Changes
 
-<!-- What was built. Plain past-tense bullets starting lowercase, names in backticks. -->
+<!-- What was built. Plain past-tense bullets starting lowercase, names in backticks. At most about
+6 bullets per part. If both changed, use the headings "#### Backend {version}" and
+"#### Frontend {version}". -->
 
 -
 
@@ -27,6 +29,13 @@ Spec: docs/specs/
 ```
 ```
 
+### After the merge
+
+<!-- What gets deployed and where, what users will notice, and what the owner still has to do. Say
+"nothing is deployed" when that's the case. -->
+
+-
+
 ### Notes
 
-<!-- Only if needed: decisions you should know about, follow-ups, version. -->
+<!-- Only if needed: decisions you should know about, follow-ups. -->
