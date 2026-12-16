@@ -1,7 +1,8 @@
 #!/bin/bash
 # PreToolUse and PostToolUse hook. Records each plan and spec the owner approves in plan mode,
 # and asks before the first file edit on a branch that has no approved plan and spec.
-# Only covers repos with a docs/plans or docs/specs folder. Allows everything it can't parse.
+# Only covers repos that have a docs/plans or docs/specs folder, or whose .gitignore covers
+# docs/plans. Allows everything it can't parse.
 
 input=$(cat)
 
@@ -44,7 +45,9 @@ if [ "$tool" = "ExitPlanMode" ]; then
   exit 0
 fi
 
-[ -d "$root/docs/plans" ] || [ -d "$root/docs/specs" ] || exit 0
+# a fresh clone or worktree has neither folder, because git ignores plans and specs
+[ -d "$root/docs/plans" ] || [ -d "$root/docs/specs" ] ||
+  git -C "$root" check-ignore -q docs/plans/ || exit 0
 # git resolves links in the root, so the folder is resolved the same way
 resolved="$(cd "$folder" && pwd -P)/"
 case "${resolved#"$root"/}${file_path#"$folder"/}" in

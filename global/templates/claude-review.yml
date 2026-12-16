@@ -36,7 +36,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Review PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
-            Follow .claude/agents/reviewer.md exactly. Read the spec linked in the PR
+            Follow .claude/agents/reviewer.md exactly. Read the acceptance criteria in the PR
             description, CLAUDE.md and the matching files in .claude/rules/.
             Post each finding as an inline comment on the line it concerns, then one summary
             comment. The summary comment's last line is exactly "VERDICT: PASS" or

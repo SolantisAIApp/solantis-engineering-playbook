@@ -11,7 +11,7 @@ Follow the "Release" section of the project CLAUDE.md. It sets the version rule,
 PR contains and who deploys. The general steps:
 
 1. **List what's merged since the last release tag**, grouped by user-visible change and fix,
-   with links to the plans.
+   with links to the PRs.
 2. **Bump the version** by the project's rule, in every place the project keeps it.
 3. **Update the changelog or release notes** and any docs the release makes wrong.
 4. **Run the release's acceptance tests and the full test suite.** If the project runs evals on
