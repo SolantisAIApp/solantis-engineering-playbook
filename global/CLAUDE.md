@@ -49,8 +49,9 @@ Rules for approvals:
 - A change inside an approved step, such as a fix for a PR comment, needs no new spec.
 - Claude asks for a review with a link to the exact file, never with a summary instead of it.
 - An approval covers that one file. Approving the plan doesn't approve a spec.
-- Plans and specs stay on the owner's computer. Git ignores them, and no PR links them. The PR
-  description explains the work without them and lists the spec's acceptance criteria.
+- Plans and specs stay on the owner's computer, in the repo's main folder and not in a worktree.
+  Git ignores them, and no PR links them. The PR description explains the work without them and
+  lists the spec's acceptance criteria.
 - Claude builds only the next step in the approved plan. When the order or the scope changes,
   Claude changes the plan first and asks for approval again.
 - After a spec is approved, Claude doesn't stop for small choices. It stops when something can't

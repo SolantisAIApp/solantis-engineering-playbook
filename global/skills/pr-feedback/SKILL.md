@@ -19,7 +19,8 @@ Address the review on PR #$ARGUMENTS.
    stays exact. Rerun all tests and the reviewer agent.
 5. **Reply to each comment:** what changed, or why it stays as it is, with the commit link.
    Replies need no approval. List them in the chat summary.
-6. **Update the PR description's test results** with the new raw output.
+6. **Update the PR description's test results** with the new raw output. If the spec's acceptance
+   criteria changed, update them there too.
 7. **Learn from the review.** Each change request that corrects a mistake becomes a memory: the
    bad example from the code, the good example from the owner's comment, why, and how to apply
    it. If the same lesson already exists, update it. When a lesson comes up a second time,

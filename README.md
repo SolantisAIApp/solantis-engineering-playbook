@@ -86,7 +86,8 @@ When you delete or rename a file in `global/`, delete the old one from `~/.claud
 leaves the project's own rules alone.
 
 Files made from `global/templates/`, such as the CI workflows, are copied once when a project is
-set up. After that they belong to the project, and `update-project` doesn't change them.
+set up. After that they belong to the project, and `update-project` doesn't change them. When a rule
+change also needs a new PR template, review workflow or `.gitignore`, change those by hand.
 
 ## Check the code
 

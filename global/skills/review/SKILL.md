@@ -5,7 +5,8 @@ argument-hint: "[PR number or spec path]"
 ---
 
 Run the `reviewer` agent with fresh context on: $ARGUMENTS. If no argument is given, review the
-current branch against `main`, using the spec in `docs/specs/` that names this branch.
+current branch against `main`. The spec is the one in `docs/specs/` that names the branch, or the
+PR's branch when a PR number is given.
 
 Pass it the diff command, the spec path and the PR number if there is one. Don't pass your own
 view of the change, so its read stays independent.

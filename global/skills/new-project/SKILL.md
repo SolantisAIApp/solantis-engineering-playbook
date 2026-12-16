@@ -37,7 +37,8 @@ item is checked. Then the first work item starts with `/plan-work`.
    - `protected-files.txt`, from the template, with the project's prompt files if any
 
    `.gitignore` covers `.claude/settings.local.json`, `CLAUDE.local.md`, the scratch folder,
-   `docs/plans/`, `docs/specs/` and any private `notes/`.
+   `docs/plans/`, `docs/specs/*` and any private `notes/`. To commit a spec template or example,
+   add `!docs/specs/TEMPLATE.md` or `!docs/specs/EXAMPLE-*.md` below `docs/specs/*`.
 5. **Linter, formatter and type checker** with the owner's standards mapped to the stack:
    80-character lines, docstrings with arguments and returns, imports at the top, names of at
    least 3 characters (a custom check if the linter can't do it), strict types.
