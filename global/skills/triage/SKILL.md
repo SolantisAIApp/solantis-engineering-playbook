@@ -14,4 +14,4 @@ Triage this: $ARGUMENTS
 4. **How to verify the fix** with a test on real data.
 
 Don't change any code until the owner agrees, unless you're inside `/build` or `/pr-feedback`
-on the same story. Mask any secrets that appear in the log.
+on the same step. Mask any secrets that appear in the log.

@@ -14,13 +14,31 @@ them to where Claude reads them.
 - `global/CLAUDE.md`: how we work, for every project
 - `global/rules/`: rules per file type, such as Python or tests
 - `global/shared/`: rules for kinds of projects, such as LLM apps
-- `global/skills/`: the slash commands, such as `/start-story` and `/build`
+- `global/skills/`: the slash commands, such as `/plan-work`, `/build` and `/check-plan`
 - `global/agents/`: the independent reviewer
-- `global/hooks/`: the scripts that guard commands, protected files and secrets
-- `global/templates/`: the starting files for specs, PRs, CI and new projects
+- `global/hooks/`: the scripts that guard commands, protected files, secrets and approvals
+- `global/templates/`: the starting files for plans, specs, PRs, CI and new projects
 
 `~/.claude/settings.json` stays out, because it holds the settings of one computer. A new computer
 needs its own, including the entries that switch the hooks on.
+
+`check-approval.sh` needs two entries under `hooks`. The first asks before file edits without an
+approved plan and spec. The second records what the owner approves in plan mode.
+
+```json
+"PreToolUse": [
+  {
+    "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+    "hooks": [{ "type": "command", "command": "~/.claude/hooks/check-approval.sh" }]
+  }
+],
+"PostToolUse": [
+  {
+    "matcher": "ExitPlanMode|Edit|Write|MultiEdit|NotebookEdit",
+    "hooks": [{ "type": "command", "command": "~/.claude/hooks/check-approval.sh" }]
+  }
+]
+```
 
 ## Set up
 
