@@ -8,9 +8,9 @@ Spec: docs/specs/
 
 ### Changes
 
-<!-- What was built. Plain past-tense bullets starting lowercase, names in backticks. At most about
-6 bullets per part. If both changed, use the headings "#### Backend {version}" and
-"#### Frontend {version}". -->
+<!-- What was built. Plain past-tense bullets starting lowercase, names in backticks. If the app has
+a version, put the bullets under "#### Backend {version}", "#### Frontend {version}" or both. At
+most about 6 bullets under each heading. -->
 
 -
 
@@ -20,7 +20,14 @@ Spec: docs/specs/
 
 ### How it was tested
 
-<!-- Data, the tests and their inputs, the exact commands. Datasets by name. -->
+<!-- One bullet per relevant test, saying in plain words what it checks and with which input. A
+command alone doesn't say what was tested. Datasets by name. For a big test suite, sum up what it
+covers. -->
+
+-
+
+Commands:
+Test run: <!-- Link to the CI run, where anyone can check the output. -->
 
 ### Test results
 
@@ -31,8 +38,16 @@ Spec: docs/specs/
 
 ### After the merge
 
-<!-- What gets deployed and where, what users will notice, and what the owner still has to do. Say
-"nothing is deployed" when that's the case. -->
+#### What users will notice
+
+<!-- What looks or works differently for them, or "nothing". -->
+
+-
+
+#### What developers need to do or monitor
+
+<!-- What gets deployed and where, the steps still to do by hand, and what to watch, such as logs,
+errors or costs. Say "nothing is deployed" when that's the case. -->
 
 -
 

@@ -183,11 +183,12 @@ want and Claude runs the right one. Some only start when you type them.
 - The PR description follows the repo's PR template: the problem, what was built, how it was
   tested, the raw test results, and what happens after the merge. Write it so the owner can decide
   without opening every file.
-  - Keep it high level, with at most about 6 bullets per part, grouped by outcome.
-  - When a PR changes both the backend and the frontend, each gets its own heading with its
-    version.
-  - "After the merge" says what gets deployed and where, what users will notice, and what the
-    owner still has to do.
+  - Keep the changes high level and grouped by outcome, under a heading for the backend, the
+    frontend or both, with the version. Each heading has at most about 6 bullets.
+  - Say in plain words what the relevant tests check, and link the CI run. A command such as
+    `poetry run pytest` alone doesn't tell a reader what was tested.
+  - "After the merge" answers two separate questions: what users will notice, and what developers
+    need to do or monitor.
 - Answer every review comment before starting new work.
 
 ## Shell commands
