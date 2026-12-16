@@ -30,8 +30,8 @@ command if the caller asks for it.
 Blocking findings:
 - The PR builds a step of a work item, and its description leaves out the acceptance criteria or
   the date the owner approved the plan and the spec. A PR that says the owner skipped them is fine.
-- On the owner's computer, the plan or the spec is missing or isn't marked as approved, or the
-  acceptance criteria in the PR differ from the ones in the spec.
+- On the owner's computer, and unless the owner skipped them: the plan or the spec is missing or
+  isn't marked as approved, or the acceptance criteria in the PR differ from the ones in the spec.
 - The diff adds or changes a plan or a spec. Removing one from git is allowed, and so are the
   template and the examples in `docs/specs/`.
 - An acceptance criterion in the spec isn't met, or a spec test case has no test. Scratch tests
