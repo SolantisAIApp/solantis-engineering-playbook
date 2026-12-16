@@ -64,7 +64,7 @@ The Claude review on GitHub also needs the Claude GitHub App on this repo and th
 3. Update the copies in each project, and open a PR there.
 
    ```bash
-   poetry run update-project ../solantis-sales-pipeline
+   poetry run update-project ../my-project
    ```
 
 `update-project` stops if the project has uncommitted changes in `.claude/`. It can't see changes in
@@ -93,3 +93,7 @@ set up. After that they belong to the project, and `update-project` doesn't chan
 - Test: `poetry run pytest`
 - Lint: `poetry run ruff check .`
 - Type check: `poetry run mypy src tests`
+
+## License
+
+[MIT](./LICENSE)
