@@ -40,6 +40,17 @@ approved plan and spec. The second records what the owner approves in plan mode.
 ]
 ```
 
+`limit-reviews.sh` keeps reviews short and all the same. It lets Claude start the reviewer only with
+its fixed text and on Opus, and stops the reviewer's commands after 5 minutes, or 7 for a whole plan.
+This entry under `PreToolUse` switches it on:
+
+```json
+{
+  "matcher": "Agent|Task|Bash|Read|Grep|Glob",
+  "hooks": [{ "type": "command", "command": "~/.claude/hooks/limit-reviews.sh" }]
+}
+```
+
 ## Set up
 
 You need Python 3.13 and [Poetry](https://python-poetry.org/docs/) 2.
