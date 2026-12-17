@@ -47,7 +47,7 @@ Then:
    `~/.claude/CLAUDE.md` describes: what went wrong, what's right instead, why, and how to apply
    it. If the same lesson already exists, update it.
    - When a lesson comes up a second time, propose it as a rule for the matching rule file in
-     the repo's `.claude/rules/`. Committed rules also reach the CI reviewer and other sessions.
+     the repo's `.claude/rules/`. Committed rules also reach other sessions.
 10. **Write the test report** in the project's format (`~/.claude/templates/test-report.md` plus
     the project additions).
 11. **Open a draft PR** from `.github/pull_request_template.md`: the problem, the acceptance

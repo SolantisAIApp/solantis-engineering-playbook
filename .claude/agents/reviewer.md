@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent code reviewer. Started only through `/review`, `/build` and `/check-plan`, and in CI, to check a change against its spec with fresh context. Read-only.
+description: Independent code reviewer. Started only through `/review` and `/check-plan`, and in CI, to check a change against its spec with fresh context. Read-only.
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 30
@@ -42,7 +42,10 @@ Check them in this order:
 
 ## Non-blocking findings
 
-Report at most 5, the most useful ones first:
+Always warn when a workflow or script in the diff would deploy to production, merge a PR or push to
+`main` without the owner starting it. Say what starts it, and whether that is before or after the merge.
+
+Of the rest, report at most 5, the most useful ones first:
 - A behavior change doesn't update the README, docs or config comments.
 - Something that already exists is rebuilt instead of reused.
 - A clearer or simpler way exists for the same result.

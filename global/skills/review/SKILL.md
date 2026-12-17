@@ -35,4 +35,4 @@ refuses the reviewer's commands after 5 minutes, so the reviewer then reports wh
 Each blocking finding that was a real mistake becomes a memory: the bad example from the diff,
 the good example from the fix, why, and how to apply it. The reviewer itself stays read-only;
 the caller saves the lesson. When a lesson comes up a second time, propose it as a rule in the
-repo's `.claude/rules/`, so the CI reviewer checks it too.
+repo's `.claude/rules/`.
