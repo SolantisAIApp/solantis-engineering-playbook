@@ -16,7 +16,8 @@ Address the review on PR #$ARGUMENTS.
 3. **List the planned changes** in a few plain sentences. If a comment is unclear, ask before
    changing anything.
 4. **Make the changes** as new commits. Never force-push, so "changes since your last review"
-   stays exact. Rerun all tests and the reviewer agent.
+   stays exact. After each change, rerun only the tests it affects. When all changes are done, run
+   the full test suite once. Run `/review` again only if the owner asks for it.
 5. **Reply to each comment:** what changed, or why it stays as it is, with the commit link.
    Replies need no approval. List them in the chat summary.
 6. **Update the PR description's test results** with the new raw output. If the spec's acceptance

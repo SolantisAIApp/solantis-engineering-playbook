@@ -32,28 +32,36 @@ Then:
 4. **Write the code,** one logical change per commit. Each commit message is a short capitalized
    imperative sentence. Decide small choices yourself and name them in the PR. If something can't
    be built as the spec says, stop and ask. Change the spec first, then the code.
-5. **Run every test,** plus lint and the type check, until everything passes. Never weaken an
-   approved test. If one seems wrong, stop, ask, and notify the owner (see below).
+5. **After the code is written, run the full test suite,** plus lint and the type check. If a test
+   fails, fix it and rerun only that test. Never weaken an approved test. If one seems wrong, stop,
+   ask, and notify the owner (see below).
 6. **Update the docs** that the change makes wrong: README, docs, config comments.
-7. **Run the reviewer agent** on the diff and the spec. Fix the blocking findings, rerun the
-   tests, and repeat until it passes. Fix the non-blocking ones that are cheap and in scope.
-8. **Learn from the mistakes this build found.** Each test failure caused by a mistake (not the
+7. **Commit, then run `/review`.** It says how to start the reviewer, what to do with its findings,
+   and when a second review is allowed. After each fix, rerun only the test it affects.
+8. **After the review, right before opening the PR, run the full test suite again only if the code
+   changed** since the last full run, because of a failed test or a review finding. If nothing
+   changed, the first run is enough. The PR shows the results of the last full run. If a test fails
+   here, fix it, rerun that test, and say in the PR what changed after the review.
+9. **Learn from the mistakes this build found.** Each test failure caused by a mistake (not the
    expected first failure of a new test) and each blocking reviewer finding becomes a memory, as
    `~/.claude/CLAUDE.md` describes: what went wrong, what's right instead, why, and how to apply
    it. If the same lesson already exists, update it.
    - When a lesson comes up a second time, propose it as a rule for the matching rule file in
-     the repo's `.claude/rules/`. Committed rules also reach the CI reviewer and other sessions.
-9. **Write the test report** in the project's format (`~/.claude/templates/test-report.md` plus
-   the project additions).
-10. **Open a draft PR** from `.github/pull_request_template.md`: the problem, the acceptance
+     the repo's `.claude/rules/`. Committed rules also reach other sessions.
+10. **Write the test report** in the project's format (`~/.claude/templates/test-report.md` plus
+    the project additions).
+11. **Open a draft PR** from `.github/pull_request_template.md`: the problem, the acceptance
     criteria word for word from the spec, what was built, related changes, what the tests check,
-    and the raw results with a link to the CI run. For the time after the merge, say what users
+    the raw results with a link to the CI run, and the review findings with what was done. For the
+    time after the merge, say what users
     will notice, and separately what developers need to do or monitor. Say when the plan and the
     spec were approved, without a link, because they aren't on GitHub. Set the step's status in
     the plan to `in review in PR #<number>`.
-11. **Mark the PR ready** once CI is green, and request the owner's review. GitHub notifies the
+12. **Save what the next chat needs:** the step's status in the plan, and open points in memory.
+13. **Mark the PR ready** once CI is green, and request the owner's review. GitHub notifies the
     owner by its own settings: the bell on github.com, email, the GitHub mobile app. Post the
-    link in chat, and send a push notification (below).
+    link in chat, and send a push notification (below). End the message with: "After you merge it,
+    type `/clear`, then `/plan-work`."
 
 Then stop. After the merge, `/plan-work` cleans up this step and writes the spec of the next one, or
 runs `/check-plan` if this was the last step.

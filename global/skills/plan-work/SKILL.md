@@ -78,7 +78,8 @@ Write it for the next step only, because what we learn in one step changes the n
 9. **Ask for the review** the same way: the link to the file, then present it for approval.
 10. **After the approval, save it** as `docs/specs/<work-item>-<step>.md`, word for word, with the
     date in the status line. Link it in the plan and set the step's status to `spec approved`. The
-    approval is the start signal for `/build`.
+    approval is the start signal for `/build`. Save open points in memory, then end with: "Type
+    `/clear`, then `/build <spec path>`."
 
 Never edit the GitHub issue or the Notion page. If the source should change, show the exact text
 you'd change and ask.
