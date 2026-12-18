@@ -6,6 +6,17 @@ they win where the two conflict. Stack-specific rules load from `~/.claude/rules
 matching file is touched. Each repo keeps copies of these rules in `.claude/rules/global/` and
 `.claude/shared/`, so CI and cloud sessions see them too.
 
+## Vocabulary
+
+- **Repo test:** one of the few high-level tests the plan assigns to a step. It's committed in the
+  project's test folder, and CI runs it.
+- **Scratch test:** any other test of a step. It's either a spec test that CI can't run, because
+  it needs real services, real data or paid calls, or a smaller check Claude adds while building.
+  It lives in `claude_scratchpad/<branch name>/` at the repo root, which git ignores, and it's
+  deleted when the PR merges. Each spec says for each of its tests which kind it is.
+- **Protected file:** an approved test or tested prompt listed in the repo's
+  `.claude/protected-files.txt`. Claude changes it only with the owner's yes.
+
 ## Roles
 
 - You (the owner) define the work in plain language: a GitHub issue, a Notion page or a note.
@@ -152,12 +163,14 @@ want and Claude runs the right one. Some only start when you type them.
 - Before a test run, say in one sentence what it checks. Keep waits and timeouts in tests as short as
   the check allows.
 - Name tests by what they check. Cover the success paths and realistic cases, not only failures.
-- The repo keeps about 5 tests per work item. Each is high level and tests the system as a whole
-  or several parts together, such as an end-to-end test, so it catches many problems at once.
-  Claude proposes them in the plan and the owner picks. More only with the owner's yes.
-- Every step is tested before its PR. Its smaller tests are scratch tests in
-  `claude_scratchpad/<branch name>/` at the repo root, gitignored. Delete a branch's folder when
-  its PR merges.
+- The repo keeps about 5 repo tests per work item. Each is high level and tests the system as a
+  whole or several parts together, such as an end-to-end test, so it catches many problems at
+  once. Claude proposes them in the plan and the owner picks. More only with the owner's yes.
+- Every step is tested before its PR, with its repo tests and its scratch tests.
+- The `protect-files.sh` hook asks the owner before any change to a protected file. The list is
+  committed so every clone and session gets the same protection. `/build` adds the spec's test
+  files to it, under a comment with the branch name, before it writes the tests. After the merge,
+  `/plan-work` removes the scratch tests from the list. The repo tests stay on it for good.
 - After a test run, show the report in `~/.claude/templates/test-report.md` form. It goes in the
   PR too.
 - Ask before any run that costs money: say why it's needed and its estimated cost.

@@ -64,7 +64,7 @@ says where the result is checked: the UI, a log, storage, or an API response.
 - **Expected in the API response:** {status and body}
 - **Expected in storage:** {the exact record and where it is}
 - **Expected in the logs:** {the exact log line, and which service's log}
-- **Checked by:** {test file path, e2e run, eval}
+- **Checked by:** {repo test, scratch test or a manual run}, {test file path, e2e run, eval}
 
 Generated inputs, if any, and why: {reason, or "none"}
 
