@@ -1,4 +1,7 @@
 # Files Claude may only change with the owner's yes. One glob per line, relative to the repo
 # root. The protect-files hook asks before any Edit or Write to an existing matching file.
 # New files are always allowed, so new prompt versions and new tests can be added.
-# Approved test files from each spec are added here when the spec is approved.
+# This list is committed, so every clone and session gets the same protection.
+# Plan-scope tests are added below by name when the step that adds them starts. They stay for good.
+# The next line covers every approved spec-scope test.
+claude_scratchpad/*/spec_tests/**

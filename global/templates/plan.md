@@ -1,7 +1,7 @@
 # Plan: {work item}
 
 - File: `docs/plans/{work-item}.md`
-- Status: draft | approved on {date} | done on {date}
+- Status: draft | approved on {date} | released in PR #{number}
 - Source: {link to the Notion page or GitHub issue, or "chat message on {date}"}
 
 ## Objective
@@ -27,8 +27,8 @@ final output. Say what exists today and what is new.}
 
 ## Tests for the whole work item
 
-About 5 high-level tests that stay in the repo. Each one checks the system as a whole, or several
-parts together. `/check-plan` runs all of them at the end.
+Exactly 5 plan-scope tests. They stay in the repo, and CI runs them on every PR. Each one checks the
+system as a whole, or several parts together. `/check-plan` runs all of them at the end.
 
 1. {What it checks, with the input and the expected result}. Added in the step "{step name}".
 

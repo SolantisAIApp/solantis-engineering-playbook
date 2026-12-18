@@ -66,6 +66,18 @@ matches 'aws[[:space:]].*ecs[[:space:]]+(update-service|register-task-definition
 matches 'make([[:space:]]+[^;|&]*)?[[:space:]](start|stop|scale_up|scale_down)_[a-z_]*' &&
   decide ask "This make target starts, stops or scales running infrastructure."
 
+# Global rules live in ~/.claude and the playbook repo, so the owner approves every change to them.
+global_paths='(~|\$home|/users/[^/[:space:]]+)/\.claude/(claude\.md|settings\.json|rules|skills|templates|hooks|agents|shared)|solantis-engineering-playbook'
+case "$workdir" in
+  */solantis-engineering-playbook|*/solantis-engineering-playbook/*) in_playbook=true ;;
+  *) in_playbook=false ;;
+esac
+if $in_playbook || matches "$global_paths"; then
+  # a file-writing command, a redirect into a file other than /dev/null, or a git or gh write
+  matches '(^|[;&|[:space:]])(cp|mv|rm|ln|rsync|install|tee|touch|chmod)[[:space:]]|[^0-9&]>>?[[:space:]]*([^/[:space:]]|/[^d])|git([[:space:]]+[^[:space:];|&]+)*[[:space:]]+(add|commit|push|checkout|switch|restore|reset|merge|rebase|cherry-pick|revert|stash|apply|pull|rm|mv|tag)([[:space:]]|$)|gh[[:space:]]+pr[[:space:]]+(create|edit|ready)' &&
+    decide ask "This changes the global rules in ~/.claude or the playbook. The owner approves each change."
+fi
+
 if matches 'git([[:space:]]+[^[:space:];|&]+)*[[:space:]]+(commit|push|add|mv|rm|tag|stash)([[:space:]]|$)'; then
   # git stays read-only for Claude unless the repo's CLAUDE.md opts into the PR workflow
   root=$(git -C "${workdir:-.}" rev-parse --show-toplevel 2>/dev/null)
