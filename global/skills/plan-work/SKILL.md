@@ -20,8 +20,8 @@ file in plan mode. Both stay on the owner's computer and are never committed.
 ## Clean up after merged steps
 
 - Find the branches that are merged: `gh pr list --state merged --head <branch>` for each folder in
-  `claude_scratchpad/`. Delete that folder and its scratch entries in
-  `.claude/protected-files.txt`. Keep the entries for repo tests.
+  `claude_scratchpad/`. Delete that folder. The plan-scope test entries in
+  `.claude/protected-files.txt` stay.
 - Set the status of each merged step in the plan to `merged in PR #<number>`.
 - Say in one line what was cleaned up.
 
@@ -45,6 +45,8 @@ file in plan mode. Both stay on the owner's computer and are never committed.
    - Break the work into steps as "How big a step is" in `~/.claude/CLAUDE.md` describes.
    - Keep it to the big picture: how the parts fit together, the order and why. Details go into
      the specs.
+   - Propose exactly 5 plan-scope tests that together check the whole plan, and say which step
+     adds each one. The owner picks.
    - List everything the owner provides, pays for or decides, so nothing comes as a surprise
      during the build.
    - For a small work item, write a few lines with one step, and leave out the sections that have
@@ -71,8 +73,10 @@ Write it for the next step only, because what we learn in one step changes the n
    - Changes: one section per system part with a plain heading, one bullet per key change. Say what
      gets reused, and why this is the most efficient design that meets the quality bar.
    - Acceptance criteria: one checkable fact each.
-   - Test cases: inputs from the project's test datasets, and the exact raw result expected in each
-     place it shows (UI, API response, storage, logs). Say why if a case needs generated inputs.
+   - Test cases: at most 5, chosen with the owner. First the plan-scope tests this step adds, then
+     spec-scope tests, each marked with its kind. Inputs from the project's test datasets, and the
+     exact raw result expected in each place it shows (UI, API response, storage, logs). Say why if
+     a case needs generated inputs.
    - What to show after tests: each extra piece of evidence and what it proves.
    - List the test files that will be protected once the spec is approved.
 9. **Ask for the review** the same way: the link to the file, then present it for approval.

@@ -21,18 +21,20 @@ writing any code, tests or workflows.
 
 Then:
 1. **Branch** from an up-to-date `main`, with the branch name in the spec. Never commit the plan or
-   the spec. Scratch work goes in `claude_scratchpad/<branch name>/`.
-2. **Protect the approved test files:** add them to `.claude/protected-files.txt`, under a
-   comment line naming the branch.
-   - Scratch tests stay protected only while the step is open.
-   - Repo acceptance tests stay protected for good, so no later change can weaken them.
-3. **Write the failing tests** from the spec's test cases, on the project's test datasets. Add the
-   high-level repo tests that the plan assigns to this step. Run them and confirm they fail for
+   the spec. Spec-scope tests go in `claude_scratchpad/<branch name>/spec_tests/`, dev tests in
+   `dev_tests/` next to it, and other scratch work in the branch folder.
+2. **Protect the plan-scope tests this step adds:** add them to `.claude/protected-files.txt`,
+   under a comment line naming the branch. They stay protected for good, so no later change can
+   weaken them. The `spec_tests/` line in that list already protects the spec-scope tests.
+3. **Write the failing tests** from the spec's test cases, on the project's test datasets: the
+   plan-scope tests this step adds, then the spec-scope tests. Run them and confirm they fail for
    the right reason.
 4. **Write the code,** one logical change per commit. Each commit message is a short capitalized
    imperative sentence. Decide small choices yourself and name them in the PR. If something can't
-   be built as the spec says, stop and ask. Change the spec first, then the code.
-5. **After the code is written, run the full test suite,** plus lint and the type check. If a test
+   be built as the spec says, stop and ask. Change the spec first, then the code. Write dev tests
+   whenever they help. They need no approval. Never change the version.
+5. **After the code is written, run the full test suite,** the step's spec-scope tests and dev
+   tests, plus lint and the type check. If a test
    fails, fix it and rerun only that test. Never weaken an approved test. If one seems wrong, stop,
    ask, and notify the owner (see below).
 6. **Update the docs** that the change makes wrong: README, docs, config comments.

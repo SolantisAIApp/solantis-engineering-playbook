@@ -53,8 +53,9 @@ component or function inside the bullet, so each one can be skimmed and question
 
 ## Test cases
 
-Written before the code. Inputs come from the project's test datasets unless noted. Each case
-says where the result is checked: the UI, a log, storage, or an API response.
+Written before the code. At most 5 cases: the plan-scope tests this step adds, then spec-scope
+tests. Inputs come from the project's test datasets unless noted. Each case says where the result
+is checked: the UI, a log, storage, or an API response.
 
 ### T1 {what it checks}
 
@@ -64,7 +65,7 @@ says where the result is checked: the UI, a log, storage, or an API response.
 - **Expected in the API response:** {status and body}
 - **Expected in storage:** {the exact record and where it is}
 - **Expected in the logs:** {the exact log line, and which service's log}
-- **Checked by:** {test file path, e2e run, eval}
+- **Checked by:** {plan-scope test or spec-scope test}, {test file path, e2e run, eval}
 
 Generated inputs, if any, and why: {reason, or "none"}
 

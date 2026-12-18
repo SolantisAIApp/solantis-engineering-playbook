@@ -29,8 +29,7 @@ so CI and cloud sessions see them too. -->
 
 ## Tests
 
-- Repo tests live in `{path}`. About 5 per work item, listed in its plan.
-- Scratch tests live in `{gitignored scratch folder}`.
+- Plan-scope tests live in `{path}`.
 - Test datasets: `{where they live}`. Use them by default.
 - After a run, add these to the default test report: {project-specific results}
 
@@ -40,7 +39,9 @@ so CI and cloud sessions see them too. -->
 
 ## Release
 
-- {How the version is bumped, what a release PR contains, who deploys.}
+- {Where the version is kept.}
+- Release checks: {the checks `/check-plan` runs before a release, or "none"}
+- {What the merge of the release PR starts, and how the owner deploys to production.}
 
 ## Out of scope for now
 
