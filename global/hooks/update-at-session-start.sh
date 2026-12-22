@@ -24,7 +24,7 @@ fetch_playbook() {
   if ! fetch_playbook > /dev/null 2>&1 < /dev/null; then
     show "Playbook: not updated, GitHub can't be reached. The installed rules still work."
   elif ! git -C "$playbook" reset --hard --quiet FETCH_HEAD; then
-    show "Playbook: not updated, git can't write to ~/.claude/playbook. Delete that folder and start a new session."
+    show "Playbook: not updated, git can't write to ~/.claude/playbook. Start a new session. If it happens again, delete that folder."
   # the session's folder can hold files named like Python modules, so Python starts elsewhere
   elif ! cd "$playbook/src" || ! /usr/bin/python3 -E -m engineering_playbook.session_start; then
     show "Playbook: not updated, /usr/bin/python3 can't run the update."

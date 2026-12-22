@@ -117,11 +117,12 @@ such as `Playbook: 2 files updated in ~/.claude. solantis-evals: main updated, 3
   too. The old versions are in `~/.claude/backups/`, in the folder that starts with `playbook-`. Only
   the newest one is kept. `settings.json` and your own files stay as they are.
 - **The repo you opened:** if it belongs to `SolantisAIApp`, its local `main` gets everything that was
-  merged on GitHub. If `main` is open and has uncommitted changes, or if it has commits that aren't on
-  GitHub, it stays as it is and the line says so.
+  merged on GitHub. Always work on a branch, so `main` never has uncommitted changes or commits of its
+  own. If git can't update `main`, it stays as it is and the line says why.
 - **Feature branches:** they're never updated, because a merge can cause conflicts and mix other code
-  into unfinished work. Claude still follows the current rules there, because it reads them in
-  `~/.claude`. To update a feature branch, open it, commit your changes and merge `main`:
+  into unfinished work. Claude still follows the current main rules there, because it reads them in
+  `~/.claude`. The branch's copies in `.claude/shared/`, `.claude/agents/` and `.claude/hooks/` stay
+  older until you merge `main`. To do that, open the branch, commit your changes and run:
 
   ```bash
   git merge main

@@ -74,6 +74,22 @@ def count_items(number: int, item: str) -> str:
     return text
 
 
+def describe_error(error: Exception) -> str:
+    """Write the reason of an error on one line.
+
+    Args:
+        error: The error, such as one of a failed git command.
+
+    Returns:
+        What the command printed as its error, or the text of other errors.
+    """
+    text = str(error)
+    if isinstance(error, subprocess.CalledProcessError) and error.stderr:
+        text = error.stderr
+    reason = ' '.join(text.split())
+    return reason
+
+
 def move_deleted_files(home_folder: Path, backup_folder: Path) -> list[Path]:
     """Move files that were deleted in the playbook to the backup.
 
@@ -135,8 +151,7 @@ def update_home(home_folder: Path) -> str:
 def update_main(repo: Path) -> str:
     """Move the local main of a repo forward to its upstream.
 
-    An open feature branch, uncommitted changes and commits that aren't
-    upstream stay as they are.
+    An open feature branch and commits that aren't upstream stay as they are.
 
     Args:
         repo: The root folder of the repo.
@@ -169,11 +184,6 @@ def update_main(repo: Path) -> str:
 
     missing_text = count_items(missing_commits, 'commit')
     if branch == 'main':
-        if run_command(repo, 'git', 'status', '--porcelain'):
-            return (
-                f'main is {missing_text} behind. '
-                'Commit your changes, then run git pull.'
-            )
         # Git overwrites ignored files in a merge, such as local plans,
         # unless it's told to stop.
         command = ['merge', '--ff-only', '--no-overwrite-ignore']
@@ -188,7 +198,7 @@ def update_main(repo: Path) -> str:
     try:
         run_command(repo, 'git', *command)
     except subprocess.CalledProcessError as error:
-        reason = ' '.join(error.stderr.split())
+        reason = describe_error(error)
         return f'{main_name} is {missing_text} behind. Git says: {reason}'
     return f'{main_name} updated, {missing_text}.{kept_text}'
 
@@ -254,17 +264,22 @@ def run_session_start() -> None:
     session_folder = Path(json.load(sys.stdin)['cwd'])
 
     # Bring ~/.claude up to date first, because its rules count in every
-    # project. Then update the local main of the open repo.
+    # project. An error must not keep the session from starting, so the owner
+    # sees it in the line instead.
     try:
-        line = f'Playbook: {update_home(HOME_FOLDER)}'
-        line += update_open_repo(session_folder)
-    # An error must not keep the session from starting, so the owner sees it
-    # in the line instead.
+        home_text = update_home(HOME_FOLDER)
     except Exception as error:
-        line = f'Playbook: the update stopped with an error: {error}'
+        home_text = f'~/.claude not updated: {describe_error(error)}'
+
+    # Then update the local main of the open repo. An error here must not
+    # hide what happened in ~/.claude.
+    try:
+        repo_text = update_open_repo(session_folder)
+    except Exception as error:
+        repo_text = f' The open repo failed: {describe_error(error)}'
 
     # Claude Code shows this field to the owner and doesn't pass it to Claude.
-    print(json.dumps({'systemMessage': line}))
+    print(json.dumps({'systemMessage': f'Playbook: {home_text}{repo_text}'}))
 
 
 if __name__ == '__main__':

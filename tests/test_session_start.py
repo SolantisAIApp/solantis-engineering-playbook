@@ -14,7 +14,7 @@ from imitated_github import (
 
 SCRIPT = 'hooks/update-at-session-start.sh'
 GITHUB_ADDRESS = 'https://github.com/SolantisAIApp/'
-UPDATE_PR = f'{GITHUB_ADDRESS}repo-clean/pull/7'
+UPDATE_PR = f'{GITHUB_ADDRESS}repo-main/pull/7'
 
 
 def write_git_settings(settings_file: Path, upstream_folder: Path) -> None:
@@ -61,7 +61,7 @@ def read_files(folder: Path) -> dict[str, bytes]:
 
 # The inputs are generated, because the test needs uncommitted changes and an
 # upstream that can't be reached.
-def test_session_start_updates_the_rules_and_only_a_clean_main(
+def test_session_start_updates_the_rules_and_main_but_no_feature_branch(
     tmp_path: Path,
 ) -> None:
     github = ImitatedGithub(tmp_path / 'imitated')
@@ -96,7 +96,7 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
     run_git(github.playbook, 'push', '-q', str(playbook_upstream), 'main')
 
     repos: dict[str, Path] = {}
-    for name in ('repo-clean', 'repo-uncommitted', 'repo-branch'):
+    for name in ('repo-main', 'repo-branch'):
         source = tmp_path / 'source' / name
         source.mkdir(parents=True)
         (source / 'app.txt').write_text('version 0\n')
@@ -111,13 +111,13 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
             (source / 'app.txt').write_text(f'version {version}\n')
             github.commit(source)
         run_git(source, 'push', '-q', str(bare_repo), 'main')
-    (repos['repo-uncommitted'] / 'app.txt').write_text('unfinished\n')
     run_git(repos['repo-branch'], 'switch', '-q', '-c', 'feat/new-page')
     (repos['repo-branch'] / 'draft.txt').write_text('draft\n')
+    old_branch_commit = run_git(repos['repo-branch'], 'rev-parse', 'HEAD')
     state = github.read_state()
     state['pulls'].append(
         {
-            'repo': 'SolantisAIApp/repo-clean',
+            'repo': 'SolantisAIApp/repo-main',
             'state': 'open',
             'html_url': UPDATE_PR,
             'head': {'ref': 'chore/update-playbook-abc1234'},
@@ -125,9 +125,6 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
         }
     )
     github.write_state(state)
-    old_commits = {
-        name: run_git(repo, 'rev-parse', 'HEAD') for name, repo in repos.items()
-    }
 
     script = claude_folder / SCRIPT
     lines = {
@@ -136,15 +133,10 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
     }
 
     assert lines == {
-        'repo-clean': (
+        'repo-main': (
             'Playbook: 2 files updated and 1 deleted in ~/.claude. '
-            'repo-clean: main updated, 3 commits. '
+            'repo-main: main updated, 3 commits. '
             f'Open update PR: {UPDATE_PR}'
-        ),
-        'repo-uncommitted': (
-            'Playbook: ~/.claude is current. '
-            'repo-uncommitted: main is 3 commits behind. '
-            'Commit your changes, then run git pull.'
         ),
         'repo-branch': (
             'Playbook: ~/.claude is current. '
@@ -168,13 +160,8 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
         upstream_main = run_git(
             upstream_folder / f'{name}.git', 'rev-parse', 'main'
         )
-        local_main = run_git(repo, 'rev-parse', 'main')
-        if name == 'repo-uncommitted':
-            assert local_main == old_commits[name]
-        else:
-            assert local_main == upstream_main
-    assert read_files(repos['repo-clean']) == {'app.txt': b'version 3\n'}
-    assert read_files(repos['repo-uncommitted']) == {'app.txt': b'unfinished\n'}
+        assert run_git(repo, 'rev-parse', 'main') == upstream_main
+    assert read_files(repos['repo-main']) == {'app.txt': b'version 3\n'}
     assert read_files(repos['repo-branch']) == {
         'app.txt': b'version 0\n',
         'draft.txt': b'draft\n',
@@ -183,7 +170,7 @@ def test_session_start_updates_the_rules_and_only_a_clean_main(
     open_branch = run_git(branch_repo, 'branch', '--show-current')
     assert open_branch == 'feat/new-page\n'
     branch_commit = run_git(branch_repo, 'rev-parse', 'HEAD')
-    assert branch_commit == old_commits['repo-branch']
+    assert branch_commit == old_branch_commit
 
     write_git_settings(github.folder / 'gitconfig', tmp_path / 'missing')
     for repo in repos.values():
