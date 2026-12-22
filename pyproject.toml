@@ -7,8 +7,9 @@ requires-python = '>=3.13,<3.14'
 dependencies = []
 
 [project.scripts]
-install-global = 'engineering_playbook.copies:run_install_global'
-update-project = 'engineering_playbook.copies:run_update_project'
+install-global = 'engineering_playbook.install:run_install_global'
+update-project = 'engineering_playbook.update:run_update_project'
+update-repos = 'engineering_playbook.update:run_update_repos'
 
 [tool.poetry]
 packages = [{ include = 'engineering_playbook', from = 'src' }]
@@ -50,3 +51,4 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ['tests']
+pythonpath = ['tests']

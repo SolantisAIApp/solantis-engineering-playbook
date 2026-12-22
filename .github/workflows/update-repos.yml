@@ -1,0 +1,74 @@
+# Opens a PR with the current playbook files in every repo of the GitHub App that has outdated ones.
+# The log is public, so it only shows counts and never the name of a repo.
+name: Update repos
+
+# Runs after a merge that changes the playbook files or the code, and through the button
+# "Run workflow" on GitHub.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "global/**"
+      - "src/**"
+  workflow_dispatch:
+
+# The workflow's own token can only read this repo. The app's token below writes to the others.
+permissions:
+  contents: read
+
+# Two runs at once could open two PRs in the same repo.
+concurrency:
+  group: update-repos
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POETRY_VERSION: "2.3.3"
+    steps:
+      # Get the merged playbook files. The button can be pressed on any branch, but only merged
+      # rules may reach the repos.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      # Install Python and the update-repos command.
+      - run: pipx install "poetry==$POETRY_VERSION"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: poetry
+      - run: poetry install --only main --no-interaction
+
+      # Get a token for the repos selected in the GitHub App. It can only write contents and pull
+      # requests, GitHub hides it in the log, and it's revoked when the run ends.
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PLAYBOOK_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PLAYBOOK_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # Make git commit in the app's name and push with the app's token.
+      - name: Commit as the GitHub App
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BOT_NAME: ${{ steps.app-token.outputs.app-slug }}[bot]
+        run: |
+          bot_id=$(gh api "/users/$BOT_NAME" --jq .id)
+          git config --global user.name "$BOT_NAME"
+          git config --global user.email "$bot_id+$BOT_NAME@users.noreply.github.com"
+          gh auth setup-git
+
+      # Clone each repo, update its copied files, and open a PR or add a commit to the open one.
+      # The run ends as failed if a repo couldn't be updated.
+      - name: Open or extend the update PRs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PLAYBOOK_APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: poetry run update-repos
