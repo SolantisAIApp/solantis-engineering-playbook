@@ -255,6 +255,12 @@ def write_description(clone: Path, commit: str) -> str:
     changed_files = run_command(
         clone, 'git', 'diff', '--name-only', 'origin/main...HEAD'
     )
+    if not changed_files:
+        description = (
+            'This PR has no changes, because the copied files on `main` match '
+            f'their originals in `{REPO_NAME}`. You can close it.\n'
+        )
+        return description
     file_list = '\n'.join(f'- `{path}`' for path in changed_files.splitlines())
     description = (
         f'The rules for Claude changed in `{REPO_NAME}`. This PR brings the '
@@ -281,14 +287,18 @@ def update_repo(repo: Repo, app_slug: str, commit: str, clone: Path) -> Outcome:
         What happened to the repo.
     """
     # Clone the main branch and write the current text of every global file
-    # into its .claude/ folder. If git sees no change, the repo is current.
+    # into its .claude/ folder. If git sees no change, main is current.
     run_command(clone, 'git', 'clone', '--branch', 'main', repo.clone_url, '.')
-    if not stage_update(clone):
+    main_is_outdated = stage_update(clone)
+
+    # Stop if main is current and no update PR is open. An open one is still
+    # checked, because it can contain a rule that was withdrawn since then.
+    open_pr = find_open_pr(clone, repo, app_slug)
+    if not main_is_outdated and not open_pr:
         return Outcome.CURRENT
 
     # Use the branch of the open update PR, so the owner has one PR to merge.
     # Without an open one, use a branch named after the playbook commit.
-    open_pr = find_open_pr(clone, repo, app_slug)
     branch = open_pr.branch if open_pr else f'{BRANCH_START}{commit[:7]}'
 
     # If the branch is on GitHub, switch to it and update the files there. It
