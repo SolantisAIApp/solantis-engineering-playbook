@@ -40,9 +40,10 @@ You need macOS, Python 3.13, [Poetry](https://python-poetry.org/docs/) 2 and the
 
 1. If you don't work at Solantis, fork this repo first. `update-at-session-start.sh` installs whatever is
    merged into the `main` branch of the repo it points to, so point it to yours. Replace `SolantisAIApp`
-   with your GitHub user or organization in two files, and merge that into your `main`:
+   with your GitHub user or organization in three files, and merge that into your `main`:
    - `global/hooks/update-at-session-start.sh`, in `address`
    - `src/engineering_playbook/session_start.py`, in `ORGANIZATION`
+   - `tests/test_session_start.py`, in both places
 
 2. If you have your own `~/.claude/CLAUDE.md`, copy it to another folder. The next command replaces it.
 

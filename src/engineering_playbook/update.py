@@ -224,8 +224,11 @@ def update_project(project_folder: Path) -> list[Path]:
     changed_files: list[Path] = []
     for file_path, original in copies.items():
         target = project_folder / file_path
-        # A link shows the text of its original, which has no note.
+        # A link outside the playbook belongs to the project. Writing to it
+        # would overwrite the file that it points to.
         is_link = target.is_symlink()
+        if is_link and not is_playbook:
+            continue
         if target.exists() and not is_link and not has_origin_note(target):
             continue
         if is_playbook and file_path != Path(PR_TEMPLATE):
