@@ -31,7 +31,9 @@ Python 3.13 with Poetry, never uv. Run everything from the repo root.
   through a PR in every repo of the GitHub App `solantis-playbook-updates`.
 - `.github/workflows/update-repos.yml` opens those PRs after each merge that changes `global/` or
   `src/`. "Run workflow" on GitHub starts it by hand.
-- `.claude/rules/global/` and `.claude/agents/` hold this repo's own copies.
+- `.claude/rules/global/` and `.claude/agents/` hold links to `global/`. `README.md` has a list of
+  the slash commands between two marker lines, and `.github/pull_request_template.md` is a copy with a note.
+  `poetry run update-project .` updates all of them.
 
 ## Project rules
 
