@@ -22,6 +22,12 @@ from engineering_playbook.install import (
 REPO_NAME = 'solantis-engineering-playbook'
 PLAYBOOK_URL = f'https://github.com/SolantisAIApp/{REPO_NAME}'
 NOTE_START = 'Copied from global/'
+COPY_PATTERNS = (
+    'rules/global/*.md',
+    'agents/*.md',
+    'hooks/*.sh',
+    'shared/*.md',
+)
 BRANCH_START = 'chore/update-playbook-'
 PR_TITLE = 'Update the playbook files'
 
@@ -146,11 +152,14 @@ def update_project(project_folder: Path) -> list[Path]:
         target.write_text(text, encoding='utf-8')
         shutil.copymode(original, target)
         changed_files.append(file_path)
-    for target in sorted((claude_folder / 'rules/global').glob('*.md')):
-        file_path = target.relative_to(claude_folder)
-        if file_path not in copies and has_origin_note(target):
-            target.unlink()
-            changed_files.append(file_path)
+    # Delete each copy whose original is gone from global/. The project's own
+    # files are in the same folders, but don't have the note.
+    for pattern in COPY_PATTERNS:
+        for target in sorted(claude_folder.glob(pattern)):
+            file_path = target.relative_to(claude_folder)
+            if file_path not in copies and has_origin_note(target):
+                target.unlink()
+                changed_files.append(file_path)
     return changed_files
 
 

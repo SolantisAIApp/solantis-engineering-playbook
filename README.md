@@ -112,7 +112,7 @@ open, it adds a commit to that one.
 - the hooks and shared files that it has a copy of
 
 Each copied file has a line at the top that starts with "Copied from global/". Updates change only
-files with that line, and delete one from `.claude/rules/global/` if its original is gone. All other
+files with that line, and delete them if their original is deleted here. All other
 files in `.claude/` are the project's own rules and settings, and updates never touch them.
 
 Files made from `global/templates/`, such as the CI workflows, are copied once when a project is

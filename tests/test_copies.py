@@ -54,6 +54,19 @@ def test_update_project_copies_the_rules_with_a_note_and_keeps_its_own_files(
         f'#!/bin/bash\n# Copied from global/hooks/guard-bash.sh {note}\nold\n'
     )
 
+    (claude_folder / 'agents').mkdir()
+    (claude_folder / 'agents/local.md').write_text('local agent\n')
+    (claude_folder / 'agents/retired.md').write_text(
+        f'<!-- Copied from global/agents/retired.md {note} -->\nold agent\n'
+    )
+    (claude_folder / 'shared/retired.md').write_text(
+        f'<!-- Copied from global/shared/retired.md {note} -->\nold text\n'
+    )
+    (claude_folder / 'hooks/local.sh').write_text('#!/bin/bash\nlocal\n')
+    (claude_folder / 'hooks/retired.sh').write_text(
+        f'#!/bin/bash\n# Copied from global/hooks/retired.sh {note}\nold\n'
+    )
+
     update_project(tmp_path)
     files_changed_again = update_project(tmp_path)
 
@@ -66,8 +79,10 @@ def test_update_project_copies_the_rules_with_a_note_and_keeps_its_own_files(
     python_rule = (claude_folder / 'rules/global/python.md').read_text()
     main_rules = (claude_folder / 'rules/global/how-we-work.md').read_text()
     assert copied_files == [
+        'agents/local.md',
         'agents/reviewer.md',
         'hooks/guard-bash.sh',
+        'hooks/local.sh',
         'rules/global/code-style.md',
         'rules/global/frontend.md',
         'rules/global/how-we-work.md',
