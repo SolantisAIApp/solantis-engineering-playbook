@@ -152,6 +152,18 @@ Claude can also start most of these on its own when they fit. `/new-project`, `/
 `/pr-feedback` start only when you type them.
 
 <!-- Slash commands, written by solantis-engineering-playbook. Updates replace everything down to the line "End of the slash commands". -->
+## Slash commands
+
+- `/build <spec path>`: Build one step of an approved plan end to end on its own branch, tests first, then review and a PR.
+- `/check-plan <plan path>`: Final check and release of a work item.
+- `/new-project <project name and one line on what it does>`: Set up a new project so everything a good project needs is defined before any feature code is written or pushed.
+- `/plan-questions <first question>`: Answer the owner's planning questions one by one, concisely, from the repo, memory and GitHub issues.
+- `/plan-work <Notion URL | gh issue number | file path | pasted text | 'next step'>`: Plan new work before anything is built.
+- `/pr-feedback <PR number>`: Act on the owner's review of a PR.
+- `/precheck <what will be run>`: Before a paid, long or end-to-end run, check the code path will work and state the expected outcome.
+- `/review [PR number or spec path]`: Run the independent reviewer agent on the current branch or a PR against its spec and the project rules.
+- `/test-report`: Write the test report for the latest test round in the agreed format with raw outputs.
+- `/triage <pasted log or error>`: Explain a pasted error, log or failed run, find the root cause with evidence, and propose the fix.
 <!-- End of the slash commands -->
 
 ## What's inside
