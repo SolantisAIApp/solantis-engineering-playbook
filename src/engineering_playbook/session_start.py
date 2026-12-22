@@ -20,13 +20,30 @@ from engineering_playbook.install import (
     name_backup_folder,
 )
 
+# The GitHub organization that owns our repos. Only its repos are updated.
 ORGANIZATION = 'SolantisAIApp'
+
+# How the branch name of every update PR starts. update.py creates the
+# branches with it, and find_update_pr finds an open update PR by it.
 BRANCH_START = 'chore/update-playbook-'
+
+# The clone of the playbook in ~/.claude/playbook, which this code runs from.
 PLAYBOOK_CLONE = GLOBAL_FOLDER.parent
+
+# A git ref in that clone. It points to the playbook commit whose files were
+# last copied to ~/.claude.
 INSTALLED_COMMIT = 'refs/playbook/installed'
+
+# Git's full names for the local branch main, and for main on GitHub as of the
+# last fetch. The full name can't be confused with a tag called main.
 LOCAL_MAIN = 'refs/heads/main'
 UPSTREAM_MAIN = 'refs/remotes/origin/main'
+
+# After how many seconds a request to GitHub is stopped. The hook makes up to
+# three, and its timeout in ~/.claude/settings.json is 30 seconds.
 GITHUB_SECONDS = 8
+
+# How the remote address of one of our repos can start, for HTTPS and SSH.
 REPO_ADDRESSES = (
     f'https://github.com/{ORGANIZATION}/',
     f'git@github.com:{ORGANIZATION}/',
@@ -100,17 +117,24 @@ def move_deleted_files(home_folder: Path, backup_folder: Path) -> list[Path]:
     Returns:
         The moved files, relative to the folder.
     """
-    # The first run has no installed commit to compare with.
+    # Read the playbook commit that was installed last. On the first run it
+    # doesn't exist, so there is nothing to compare and no file is moved.
     installed_commit = run_command(
         PLAYBOOK_CLONE, 'git', 'for-each-ref', INSTALLED_COMMIT
     )
     if not installed_commit:
         return []
+
+    # List the files in global/ that were deleted between that commit and the
+    # current one. Only these leave ~/.claude, so the owner's own files stay.
     deleted_paths = run_command(
         PLAYBOOK_CLONE, 'git', 'diff', '--name-only', '--no-renames',
         '--diff-filter=D', '-z', INSTALLED_COMMIT, 'HEAD', '--',
         GLOBAL_FOLDER.name,
     )  # fmt: skip
+
+    # Move each of them from ~/.claude to the backup folder, because the owner
+    # may have edited the installed file.
     moved_files: list[Path] = []
     for path in deleted_paths.split('\0')[:-1]:
         file_path = Path(path).relative_to(GLOBAL_FOLDER.name)
@@ -133,11 +157,17 @@ def update_home(home_folder: Path) -> str:
     Returns:
         A sentence that says what changed.
     """
+    # Make ~/.claude match global/ in the clone. Old versions of deleted and
+    # overwritten files go to one new backup folder, and older ones are deleted.
     backup_folder = name_backup_folder(home_folder)
     deleted_files = move_deleted_files(home_folder, backup_folder)
     changed_files = install_global(home_folder, backup_folder)
     delete_old_backups(backup_folder)
+
+    # Save the current commit as the installed one, after all files are done.
+    # If a line above fails, the next session compares with the old commit.
     run_command(PLAYBOOK_CLONE, 'git', 'update-ref', INSTALLED_COMMIT, 'HEAD')
+
     updated = f'{count_items(len(changed_files), "file")} updated'
     if deleted_files:
         sentence = f'{updated} and {len(deleted_files)} deleted in ~/.claude.'
@@ -159,6 +189,8 @@ def update_main(repo: Path) -> str:
     Returns:
         A text that says what changed, or why nothing did.
     """
+    # Download the commits of main from GitHub. This changes only origin/main,
+    # not the local main and not the files.
     try:
         run_command(
             repo, 'git', 'fetch', '--quiet', 'origin',
@@ -171,6 +203,10 @@ def update_main(repo: Path) -> str:
 
     branch = run_command(repo, 'git', 'branch', '--show-current').strip()
     main_name = 'main' if branch == 'main' else 'local main'
+
+    # Count the commits that only the local main has and those that only
+    # origin/main has. If the local main has its own, updating it would need a
+    # merge or a reset. That's the owner's decision, so nothing changes.
     counts = run_command(
         repo, 'git', 'rev-list', '--left-right', '--count',
         f'{LOCAL_MAIN}...{UPSTREAM_MAIN}',
@@ -184,14 +220,16 @@ def update_main(repo: Path) -> str:
 
     missing_text = count_items(missing_commits, 'commit')
     if branch == 'main':
-        # Git overwrites ignored files in a merge, such as local plans,
-        # unless it's told to stop.
+        # The branch main is open, so git updates its files too. By default,
+        # git merge overwrites files that .gitignore lists, such as local
+        # plans. With --no-overwrite-ignore it stops with an error instead.
         command = ['merge', '--ff-only', '--no-overwrite-ignore']
         command.append(UPSTREAM_MAIN)
         kept_text = ''
     else:
-        # This moves local main without opening it. Git refuses if main is
-        # open in another worktree.
+        # A feature branch is open. Move only the local main to origin/main.
+        # The feature branch isn't merged, because that can cause conflicts.
+        # Git refuses if main is open in another worktree.
         command = ['fetch', '.', f'{UPSTREAM_MAIN}:{LOCAL_MAIN}']
         open_name = f'Your branch {branch}' if branch else 'The open commit'
         kept_text = f' {open_name} is unchanged.'
@@ -213,6 +251,8 @@ def find_update_pr(repo: Path, repo_name: str) -> str:
     Returns:
         A text with the link of the PR, or an empty text without one.
     """
+    # Get the repo's open PRs from the GitHub API. The gh command sends the
+    # request with the owner's login. It fails if gh is missing or logged out.
     path = f'/repos/{ORGANIZATION}/{repo_name}/pulls?state=open&per_page=100'
     try:
         answer = run_command(
@@ -221,6 +261,10 @@ def find_update_pr(repo: Path, repo_name: str) -> str:
         )  # fmt: skip
     except (OSError, subprocess.SubprocessError):
         return " Open update PRs couldn't be checked with gh."
+
+    # Find the PR that the GitHub App solantis-playbook-updates opened. GitHub
+    # ends the login of every app with [bot], and the branch name says that
+    # the PR updates the playbook files.
     for page in json.loads(answer):
         for pull in page:
             is_from_app = pull['user']['login'].endswith('[bot]')
@@ -238,6 +282,9 @@ def update_open_repo(session_folder: Path) -> str:
     Returns:
         A text that says what changed, or an empty text for other folders.
     """
+    # Get the root folder of the repo and the address of its remote origin.
+    # Git fails if the folder isn't in a repo or the repo has no origin. Then
+    # there is nothing to update.
     try:
         root = run_command(
             session_folder, 'git', 'rev-parse', '--show-toplevel'
@@ -248,6 +295,9 @@ def update_open_repo(session_folder: Path) -> str:
         ).strip()
     except subprocess.CalledProcessError:
         return ''
+
+    # Update the repo only if the address belongs to our organization. Any
+    # other repo stays unchanged, and the line doesn't mention it.
     for start in REPO_ADDRESSES:
         if address.startswith(start):
             repo_name = address[len(start) :].rstrip('/')
@@ -260,25 +310,28 @@ def update_open_repo(session_folder: Path) -> str:
 
 def run_session_start() -> None:
     """Update ~/.claude and the open repo, and show the owner one line."""
-    # Claude Code passes the folder of the session as JSON.
+    # Read the session's working directory from the field "cwd" of the JSON
+    # that the claude CLI writes to the standard input of its SessionStart hook,
+    # update-at-session-start.sh. That script starts this code with that input.
     session_folder = Path(json.load(sys.stdin)['cwd'])
 
-    # Bring ~/.claude up to date first, because its rules count in every
-    # project. An error must not keep the session from starting, so the owner
-    # sees it in the line instead.
+    # Copy the merged playbook files to ~/.claude. This comes first, because
+    # Claude reads them in every project. An error goes into the line, so the
+    # session still starts and the owner sees what failed.
     try:
         home_text = update_home(HOME_FOLDER)
     except Exception as error:
         home_text = f'~/.claude not updated: {describe_error(error)}'
 
-    # Then update the local main of the open repo. An error here must not
-    # hide what happened in ~/.claude.
+    # Update the local main of the repo in the working directory. Its errors
+    # are caught separately, so the line still says what changed in ~/.claude.
     try:
         repo_text = update_open_repo(session_folder)
     except Exception as error:
         repo_text = f' The open repo failed: {describe_error(error)}'
 
-    # Claude Code shows this field to the owner and doesn't pass it to Claude.
+    # Print the line as JSON. The claude CLI shows the field "systemMessage" in
+    # the terminal and doesn't send it to the model.
     print(json.dumps({'systemMessage': f'Playbook: {home_text}{repo_text}'}))
 
 
