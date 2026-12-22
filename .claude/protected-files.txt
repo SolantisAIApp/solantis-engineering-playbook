@@ -6,6 +6,9 @@
 # The next line covers every approved spec-scope test.
 claude_scratchpad/*/spec_tests/**
 
+# feat/update-at-session-start
+tests/test_session_start.py
+
 # feat/update-prs-in-every-repo
 tests/test_update_prs.py
 tests/test_copies.py

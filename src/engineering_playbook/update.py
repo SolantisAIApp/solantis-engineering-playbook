@@ -18,9 +18,10 @@ from engineering_playbook.install import (
     has_same_mode,
     print_changes,
 )
+from engineering_playbook.session_start import BRANCH_START, ORGANIZATION
 
 REPO_NAME = 'solantis-engineering-playbook'
-PLAYBOOK_URL = f'https://github.com/SolantisAIApp/{REPO_NAME}'
+PLAYBOOK_URL = f'https://github.com/{ORGANIZATION}/{REPO_NAME}'
 NOTE_START = 'Copied from global/'
 COPY_PATTERNS = (
     'rules/global/*.md',
@@ -28,7 +29,6 @@ COPY_PATTERNS = (
     'hooks/*.sh',
     'shared/*.md',
 )
-BRANCH_START = 'chore/update-playbook-'
 PR_TITLE = 'Update the playbook files'
 
 

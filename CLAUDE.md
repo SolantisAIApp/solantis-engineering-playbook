@@ -23,6 +23,10 @@ Python 3.13 with Poetry, never uv. Run everything from the repo root.
 
 - `global/` holds the originals, in the same layout as `~/.claude`.
 - `src/engineering_playbook/install.py` copies them to `~/.claude`.
+- `global/hooks/update-at-session-start.sh` runs when a Claude Code session starts. It clones this
+  repo's `main` to `~/.claude/playbook/` and runs `src/engineering_playbook/session_start.py` there,
+  which updates `~/.claude` and the local `main` of the open repo. It uses the Python 3.9 of macOS, so
+  `session_start.py` and `install.py` can't use newer syntax.
 - `src/engineering_playbook/update.py` updates the copies in projects, either in one local repo or
   through a PR in every repo of the GitHub App `solantis-playbook-updates`.
 - `.github/workflows/update-repos.yml` opens those PRs after each merge that changes `global/` or

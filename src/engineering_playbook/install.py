@@ -54,6 +54,33 @@ def install_global(home_folder: Path, backup_folder: Path) -> list[Path]:
     return changed_files
 
 
+def name_backup_folder(home_folder: Path) -> Path:
+    """Choose the folder for the old versions of the files of one run.
+
+    Args:
+        home_folder: The folder that the files are installed in.
+
+    Returns:
+        A folder named after the current time, which isn't created yet.
+    """
+    timestamp = datetime.now().strftime('%Y-%m-%d-%H%M%S')
+    backup_folder = home_folder / 'backups' / f'playbook-{timestamp}'
+    return backup_folder
+
+
+def delete_old_backups(backup_folder: Path) -> None:
+    """Delete the backups of earlier runs, if this run wrote one.
+
+    Args:
+        backup_folder: The backup of this run, which is kept.
+    """
+    if not backup_folder.exists():
+        return
+    for folder in backup_folder.parent.glob('playbook-*'):
+        if folder.is_dir() and folder != backup_folder:
+            shutil.rmtree(folder)
+
+
 def print_changes(folder: Path, changed_files: list[Path]) -> None:
     """Print which files were changed.
 
@@ -75,12 +102,14 @@ def run_install_global() -> None:
     # Each run has its own backup folder in ~/.claude/backups. A file that
     # differs from its original is saved there before it's overwritten, so
     # an edit made in ~/.claude can be restored by copying it back.
-    timestamp = datetime.now().strftime('%Y-%m-%d-%H%M%S')
-    backup_folder = HOME_FOLDER / 'backups' / f'playbook-{timestamp}'
+    backup_folder = name_backup_folder(HOME_FOLDER)
 
     # Copy the global files. A changed file is one that was missing in
     # ~/.claude or had another text or other permissions than its original.
     changed_files = install_global(HOME_FOLDER, backup_folder)
+
+    # Keep only the newest backup. Without a new one, the last one stays.
+    delete_old_backups(backup_folder)
 
     # List the changed files. The backup folder exists only if a file was
     # overwritten.
