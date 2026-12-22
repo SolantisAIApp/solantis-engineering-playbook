@@ -256,7 +256,8 @@ def update_project(project_folder: Path) -> list[Path]:
     for pattern in COPY_PATTERNS:
         for target in sorted(project_folder.glob(pattern)):
             file_path = target.relative_to(project_folder)
-            if file_path in copies:
+            is_own_link = target.is_symlink() and not is_playbook
+            if file_path in copies or is_own_link:
                 continue
             is_broken_link = is_playbook and not target.exists()
             if is_broken_link or has_origin_note(target):
