@@ -12,3 +12,7 @@ tests/test_session_start.py
 # feat/update-prs-in-every-repo
 tests/test_update_prs.py
 tests/test_copies.py
+
+# feat/list-slash-commands
+tests/test_readme_list.py
+tests/test_own_files.py
