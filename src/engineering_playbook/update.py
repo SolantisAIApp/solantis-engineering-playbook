@@ -24,11 +24,24 @@ REPO_NAME = 'solantis-engineering-playbook'
 PLAYBOOK_URL = f'https://github.com/{ORGANIZATION}/{REPO_NAME}'
 NOTE_START = 'Copied from global/'
 COPY_PATTERNS = (
-    'rules/global/*.md',
-    'agents/*.md',
-    'hooks/*.sh',
-    'shared/*.md',
+    '.claude/rules/global/*.md',
+    '.claude/agents/*.md',
+    '.claude/hooks/*.sh',
+    '.claude/shared/*.md',
 )
+README = 'README.md'
+PR_TEMPLATE = '.github/pull_request_template.md'
+
+# Everything that an update can change in a project, relative to its root.
+UPDATED_PATHS = ('.claude', PR_TEMPLATE)
+
+# The lines around the list of slash commands in the playbook's README. An
+# update finds the list by them.
+LIST_START = (
+    f'<!-- Slash commands, written by {REPO_NAME}. Updates replace everything '
+    'down to the line "End of the slash commands". -->'
+)
+LIST_END = '<!-- End of the slash commands -->'
 PR_TITLE = 'Update the playbook files'
 
 
@@ -57,28 +70,34 @@ class UpdatePr:
     branch: str
 
 
-def select_project_files(claude_folder: Path) -> dict[Path, Path]:
+def select_project_files(project_folder: Path) -> dict[Path, Path]:
     """Choose which global files a project needs.
 
     Every project gets the main rules, the rule files and the agents. It gets
-    the hooks and the shared files only where it already has a copy.
+    the hooks, the shared files and the PR template only where it already has
+    a copy.
 
     Args:
-        claude_folder: The project's folder with its Claude settings.
+        project_folder: The root folder of the project.
 
     Returns:
         The path of each copy in that folder, with its original file.
     """
-    copies = {Path('rules/global/how-we-work.md'): GLOBAL_FOLDER / 'CLAUDE.md'}
+    claude_path = Path('.claude')
+    rules_path = claude_path / 'rules/global'
+    copies = {rules_path / 'how-we-work.md': GLOBAL_FOLDER / 'CLAUDE.md'}
     for original in sorted(GLOBAL_FOLDER.glob('rules/*.md')):
-        copies[Path('rules/global') / original.name] = original
+        copies[rules_path / original.name] = original
     for original in sorted(GLOBAL_FOLDER.glob('agents/*.md')):
-        copies[Path('agents') / original.name] = original
+        copies[claude_path / 'agents' / original.name] = original
     for pattern in ('hooks/*.sh', 'shared/*.md'):
         for original in sorted(GLOBAL_FOLDER.glob(pattern)):
-            file_path = original.relative_to(GLOBAL_FOLDER)
-            if (claude_folder / file_path).exists():
+            file_path = claude_path / original.relative_to(GLOBAL_FOLDER)
+            if (project_folder / file_path).exists():
                 copies[file_path] = original
+    if (project_folder / PR_TEMPLATE).exists():
+        template = GLOBAL_FOLDER / 'templates/pull_request_template.md'
+        copies[Path(PR_TEMPLATE)] = template
     return copies
 
 
@@ -123,28 +142,104 @@ def has_origin_note(file: Path) -> bool:
     return False
 
 
+def read_commands(skills_folder: Path) -> list[str]:
+    """Read the slash commands of a folder.
+
+    Args:
+        skills_folder: The folder with one folder for each slash command.
+
+    Returns:
+        A line for each command, sorted by name. It shows the name, the
+        argument hint and the first sentence of the description.
+    """
+    command_lines: dict[str, str] = {}
+    for skill_file in skills_folder.glob('*/SKILL.md'):
+        # Read the fields between the two "---" lines at the top. The text
+        # below them is the prompt of the command and isn't read.
+        lines = skill_file.read_text(encoding='utf-8').splitlines()
+        fields: dict[str, str] = {}
+        for line in lines[1 : lines.index('---', 1)]:
+            field, _, value = line.partition(':')
+            value = value.strip()
+            if value[:1] in ('"', "'") and value[-1] == value[0]:
+                value = value[1:-1]
+            fields[field] = value
+
+        name = fields['name']
+        description = fields['description']
+        if description[:1] in ('', '>', '|'):
+            raise ValueError(f'/{name} needs its description on one line')
+        command = f'/{name} {fields.get("argument-hint", "")}'.strip()
+        first_sentence = description.split('. ')[0].removesuffix('.')
+        command_lines[name] = f'- `{command}`: {first_sentence}.'
+    sorted_lines = [command_lines[name] for name in sorted(command_lines)]
+    return sorted_lines
+
+
+def write_command_list(readme: str) -> str:
+    """Write the current list of slash commands into the text of a README.
+
+    Args:
+        readme: The text of the README, with the two lines around the list.
+
+    Returns:
+        The text with the current list in place of the old one.
+    """
+    commands = '\n'.join(read_commands(GLOBAL_FOLDER / 'skills'))
+    command_list = f'{LIST_START}\n## Slash commands\n\n{commands}\n{LIST_END}'
+
+    # With a line around the list missing or repeated, it isn't clear which
+    # text belongs to the list. Stop, so no other text is lost.
+    marker_counts = (readme.count(LIST_START), readme.count(LIST_END))
+    start = readme.find(LIST_START)
+    end = readme.find(LIST_END)
+    if marker_counts != (1, 1) or end < start:
+        raise ValueError(
+            f'{README} needs exactly one line {LIST_START} and one line '
+            f'{LIST_END} below it'
+        )
+    text_after = readme[end + len(LIST_END) :]
+    new_readme = f'{readme[:start]}{command_list}{text_after}'
+    return new_readme
+
+
 def update_project(project_folder: Path) -> list[Path]:
     """Update a project's copies of the global files.
 
     A file without the note about its original belongs to the project and
-    stays as it is.
+    stays as it is. The playbook itself gets links to its rules and agents
+    instead of copies, and the list of slash commands in its README.
 
     Args:
         project_folder: The root folder of the project.
 
     Returns:
         The files that were added, changed or removed, relative to the
-        project's folder with its Claude settings.
+        project's root folder.
     """
-    claude_folder = project_folder / '.claude'
-    copies = select_project_files(claude_folder)
+    copies = select_project_files(project_folder)
+    # The playbook is the project if its root folder holds the global files.
+    playbook_folder = GLOBAL_FOLDER.parent
+    is_playbook = project_folder.resolve() == playbook_folder.resolve()
     changed_files: list[Path] = []
     for file_path, original in copies.items():
-        target = claude_folder / file_path
+        target = project_folder / file_path
+        # A link shows the text of its original, which has no note.
+        is_link = target.is_symlink()
+        if target.exists() and not is_link and not has_origin_note(target):
+            continue
+        if is_playbook and file_path != Path(PR_TEMPLATE):
+            link_folder = playbook_folder / file_path.parent
+            link = original.relative_to(link_folder, walk_up=True)
+            if is_link and target.readlink() == link:
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.unlink(missing_ok=True)
+            target.symlink_to(link)
+            changed_files.append(file_path)
+            continue
         text = add_origin_note(original)
         if target.exists():
-            if not has_origin_note(target):
-                continue
             same_content = target.read_text(encoding='utf-8') == text
             if same_content and has_same_mode(target, original):
                 continue
@@ -152,14 +247,27 @@ def update_project(project_folder: Path) -> list[Path]:
         target.write_text(text, encoding='utf-8')
         shutil.copymode(original, target)
         changed_files.append(file_path)
-    # Delete each copy whose original is gone from global/. The project's own
-    # files are in the same folders, but don't have the note.
+    # Delete each copy whose original is gone from global/, and in the playbook
+    # each link that leads nowhere. The project's own files are in the same
+    # folders, but don't have the note.
     for pattern in COPY_PATTERNS:
-        for target in sorted(claude_folder.glob(pattern)):
-            file_path = target.relative_to(claude_folder)
-            if file_path not in copies and has_origin_note(target):
+        for target in sorted(project_folder.glob(pattern)):
+            file_path = target.relative_to(project_folder)
+            if file_path in copies:
+                continue
+            is_broken_link = is_playbook and not target.exists()
+            if is_broken_link or has_origin_note(target):
                 target.unlink()
                 changed_files.append(file_path)
+    # Only the playbook's README lists the slash commands. The READMEs of the
+    # other projects describe their product and are never changed.
+    if is_playbook:
+        readme = project_folder / README
+        old_text = readme.read_text(encoding='utf-8')
+        new_text = write_command_list(old_text)
+        if new_text != old_text:
+            readme.write_text(new_text, encoding='utf-8')
+            changed_files.append(Path(README))
     return changed_files
 
 
@@ -245,7 +353,10 @@ def stage_update(clone: Path) -> bool:
         Whether a copied file was outdated.
     """
     update_project(clone)
-    run_command(clone, 'git', 'add', '--all', '.claude')
+    # Git stops with an error for a path that doesn't exist, and a repo can be
+    # without a PR template.
+    paths = [path for path in UPDATED_PATHS if (clone / path).exists()]
+    run_command(clone, 'git', 'add', '--all', '--', *paths)
     staged_files = run_command(clone, 'git', 'diff', '--cached', '--name-only')
     has_changes = staged_files != ''
     return has_changes
@@ -296,7 +407,7 @@ def update_repo(repo: Repo, app_slug: str, commit: str, clone: Path) -> Outcome:
         What happened to the repo.
     """
     # Clone the main branch and write the current text of every global file
-    # into its .claude/ folder. If git sees no change, main is current.
+    # into its copy there. If git sees no change, main is current.
     run_command(clone, 'git', 'clone', '--branch', 'main', repo.clone_url, '.')
     main_is_outdated = stage_update(clone)
 
@@ -353,12 +464,12 @@ def run_update_project() -> None:
     if not (project_folder / '.git').exists():
         parser.error(f'{project_folder} is not the root of a git repo')
     uncommitted_changes = run_command(
-        project_folder, 'git', 'status', '--porcelain', '--', '.claude'
+        project_folder, 'git', 'status', '--porcelain', '--', *UPDATED_PATHS
     )
     if uncommitted_changes:
         parser.error(f'commit these changes first:\n{uncommitted_changes}')
     changed_files = update_project(project_folder)
-    print_changes(project_folder / '.claude', changed_files)
+    print_changes(project_folder, changed_files)
 
 
 def run_update_repos() -> None:
@@ -385,9 +496,10 @@ def run_update_repos() -> None:
     for repo in repos:
         # Clone the repo to a temporary folder, deleted after its update.
         with tempfile.TemporaryDirectory() as folder:
-            # Compare the copied files in the repo's .claude/ folder with their
-            # originals in global/ here. If one differs, is missing or has no
-            # original anymore, open a PR or add a commit to the open one.
+            # Compare the copied files in the repo's .claude/ folder and its PR
+            # template with their originals in global/ here. If one differs, is
+            # missing or has no original anymore, open a PR or add a commit to
+            # the open one.
             try:
                 outcome = update_repo(repo, app_slug, commit, Path(folder))
             # If a repo fails, count it and go on with the next one. The error
